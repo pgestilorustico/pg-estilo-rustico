@@ -1453,6 +1453,33 @@ body:not(.v-pedidos) #ajGear,body:not(.v-pedidos) .aj-foot{display:none!importan
 .red-enc input[type=range]{width:100%}
 .red-chk{display:flex;align-items:center;gap:8px;font-weight:600;margin:4px 0 10px}
 #redTxt{resize:vertical}
+
+/* v101: precio madera */
+.madbar{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px 14px;border-radius:16px;border:1.5px solid #8F867D;background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.madbar .mb-ic{font-size:1.4rem;line-height:1}
+.madbar .mb-t{flex:1;display:flex;flex-direction:column}
+.madbar .mb-t b{font-family:var(--head);font-weight:600;font-size:1rem}
+.madbar .mb-t small{color:var(--muted);font-size:.8rem}
+.madbar .rb-arrow{font-size:1.4rem;color:var(--muted)}
+body:not(.v-pedidos) .madbar{display:none!important}
+:root[data-theme="dark"] .madbar{border-color:#5E564F}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .madbar{border-color:#5E564F} }
+#madOv .mad-box{height:auto!important;max-height:92vh;width:100%;max-width:520px;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:900px){ #madOv .mad-box{border-radius:24px} }
+#madOv .res-body{overflow:auto;padding:4px 16px 22px}
+.mad-sub{margin:0 0 10px;color:var(--muted);font-size:.86rem;font-weight:600}
+.mad-tab{width:100%;border-collapse:separate;border-spacing:0;border:1.5px solid #8F867D;border-radius:14px;overflow:hidden;font-size:.95rem}
+.mad-tab th{background:var(--soft);text-align:left;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:9px 10px}
+.mad-tab td{padding:11px 10px;border-top:1px solid var(--line)}
+.mad-tab td b{font-family:var(--head);font-weight:600}
+.mad-tab .r{text-align:right}
+.mad-tab td.r b{font-size:1.02rem}
+.mad-tab td.pm{color:var(--muted);font-size:.86rem}
+.mad-tab tbody tr:nth-child(even) td{background:var(--soft)}
+.mad-foto{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;text-align:left}
+.mad-foto img{width:84px;height:60px;object-fit:cover;border-radius:8px}
+.mad-big{margin-top:12px;text-align:center}
+.mad-big img{width:100%;border-radius:12px;display:block;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -1485,6 +1512,7 @@ body:not(.v-pedidos) #ajGear,body:not(.v-pedidos) .aj-foot{display:none!importan
     <form class="actf tabf" data-filter="pagado"><button type="submit" class="st pagbar" data-st="pagado"><svg class="nav-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16.2 9.5"/></svg><span class="pb-t">Terminados<br>y cobrados</span><b id="stPag">–</b><span class="rb-arrow">›</span></button></form>
     <form class="actf tabf" data-filter="rechazado"><button type="submit" class="st pagbar rechbar" data-st="rechazado"><svg class="nav-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg><span class="pb-t">Presupuestos<br>no aceptados</span><b id="stRech">–</b><span class="rb-arrow">›</span></button></form>
     </div>
+    <button type="button" class="madbar" id="madBtn" aria-haspopup="dialog"><span class="mb-ic" aria-hidden="true">🪵</span><span class="mb-t"><b>Precio madera</b><small>Tablas de pino x 3 metros</small></span><span class="rb-arrow">›</span></button>
     <button type="button" class="resbar" id="resBtn" hidden><svg class="nav-ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span id="resBarTxt">Resumen del mes</span><span class="rb-arrow">›</span></button>
   </header>
 
@@ -1845,7 +1873,7 @@ body:not(.v-pedidos) #ajGear,body:not(.v-pedidos) .aj-foot{display:none!importan
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 100</p>
+    <p class="ver">versión app 101</p>
   </div>
 </div>
 
@@ -1859,6 +1887,17 @@ body:not(.v-pedidos) #ajGear,body:not(.v-pedidos) .aj-foot{display:none!importan
   <img alt="Foto que se va a enviar">
 </div>
 <button type="button" id="calcFab" aria-label="Abrir calculadora (podés arrastrarla)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="7.5" y="5.5" width="9" height="4" rx="1.2" fill="currentColor" opacity=".9"/><circle cx="8.6" cy="13" r="1.1" fill="currentColor"/><circle cx="12" cy="13" r="1.1" fill="currentColor"/><circle cx="15.4" cy="13" r="1.1" fill="currentColor"/><circle cx="8.6" cy="16.6" r="1.1" fill="currentColor"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/><circle cx="15.4" cy="16.6" r="1.1" fill="currentColor"/></svg></button>
+<div id="madOv" class="catov" hidden role="dialog" aria-label="Precio de la madera">
+  <div class="cat-box res-box mad-box">
+    <div class="cat-top av-top"><strong>🪵 Precio madera</strong><span class="cat-acts"><button type="button" class="calc-x" id="madClose" aria-label="Cerrar">✕</button></span></div>
+    <div class="res-body">
+      <p class="mad-sub">Tablas de pino de 3 metros · 1" = 2 cm</p>
+      <table class="mad-tab"><thead><tr><th>Medida</th><th>Ancho</th><th class="r">Tabla 3 m</th><th class="r">Por metro</th></tr></thead><tbody id="madRows"></tbody></table>
+      <button type="button" class="mad-foto" id="madFotoBtn"><img src="precios-madera.jpg" alt="Foto de la lista de precios" loading="lazy"><span>Ver la lista original (foto)</span></button>
+      <div class="mad-big" id="madBig" hidden><img src="precios-madera.jpg" alt="Lista de precios de tablas"><button type="button" class="btn" id="madBigX">Cerrar foto</button></div>
+    </div>
+  </div>
+</div>
 <div id="redOv" class="catov" hidden role="dialog" aria-label="Publicar en redes">
   <div class="cat-box res-box red-box">
     <div class="cat-top av-top"><strong>📣 Publicar en redes</strong><span class="cat-acts"><button type="button" class="calc-x" id="redClose" aria-label="Cerrar">✕</button></span></div>
@@ -2960,7 +2999,7 @@ body:not(.v-pedidos) #ajGear,body:not(.v-pedidos) .aj-foot{display:none!importan
     function vis(id){ var e = document.getElementById(id); return !!(e && !e.hidden); }
     function atras(){
       if(vis('docView')){ closeDocView(); return true; }
-      var ov = [['redOv','redClose'],['mZoom','mZoomX'],['nafOv','nafClose'],['histOv','histClose'],['ajOv','ajClose'],['compras','compClose'],['cat','catClose'],['placas','plClose'],['resumen','resClose'],['cpick','cpClose'],['avisos','avClose'],['calc','calcClose']];
+      var ov = [['madOv','madClose'],['redOv','redClose'],['mZoom','mZoomX'],['nafOv','nafClose'],['histOv','histClose'],['ajOv','ajClose'],['compras','compClose'],['cat','catClose'],['placas','plClose'],['resumen','resClose'],['cpick','cpClose'],['avisos','avClose'],['calc','calcClose']];
       for(var i=0;i<ov.length;i++){ if(vis(ov[i][0])){ var cb = document.getElementById(ov[i][1]); if(cb) cb.click(); else { document.getElementById(ov[i][0]).hidden = true; document.documentElement.classList.remove('ov-open'); } return true; } }
       if(state.editing){ if(document.querySelector('.pgd-bg')) return true; pgDialog({title:'¿Salir sin guardar?', msg:'Los cambios que hiciste se van a perder.', cancel:'Seguir editando', ok:'Salir', danger:true}).then(function(si){ if(si){ showEditor(false); window.scrollTo(0,0); } }); return true; }
       if(state.view && state.view!=='pedidos'){ setView('pedidos'); window.scrollTo(0,0); return true; }
@@ -3175,6 +3214,15 @@ body:not(.v-pedidos) #ajGear,body:not(.v-pedidos) .aj-foot{display:none!importan
   }
   function nafClose(){ $('nafOv').hidden = true; document.documentElement.classList.remove('ov-open'); }
 
+
+  /* ---------- Precio madera (v101) ---------- */
+  function madRender(){
+    $('madRows').innerHTML = PRECIOS_TABLAS.map(function(p){ return '<tr><td><b>'+p[0]+'</b></td><td>'+p[1]+' cm</td><td class="r"><b>'+money.format(p[2])+'</b></td><td class="r pm">'+money.format(Math.round(p[2]/3))+'</td></tr>'; }).join('');
+  }
+  $('madBtn').addEventListener('click', function(){ madRender(); $('madBig').hidden = true; $('madFotoBtn').hidden = false; $('madOv').hidden = false; document.documentElement.classList.add('ov-open'); });
+  $('madClose').addEventListener('click', function(){ $('madOv').hidden = true; document.documentElement.classList.remove('ov-open'); });
+  $('madFotoBtn').addEventListener('click', function(){ $('madBig').hidden = false; $('madFotoBtn').hidden = true; try{ $('madBig').scrollIntoView({behavior:'smooth', block:'start'}); }catch(_){} });
+  $('madBigX').addEventListener('click', function(){ $('madBig').hidden = true; $('madFotoBtn').hidden = false; });
   /* ---------- Publicar en redes (v100) ---------- */
   var RED = {fmt:'post', img:null, src:'', pos:50, zoom:100, logo:null};
   (function(){ var a = new Image(), b = new Image(), n = 0; function ok(){ if(++n<2) return; try{ var c = document.createElement('canvas'); c.width = a.naturalWidth; c.height = a.naturalHeight; var x = c.getContext('2d'); x.drawImage(b,0,0); x.drawImage(a,0,0); RED.logo = c; }catch(_){} } a.onload = ok; b.onload = ok; a.src = 'logo-anim-cuerpo.webp'; b.src = 'logo-anim-cinta.webp'; })();
