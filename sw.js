@@ -1,6 +1,6 @@
 /* Service worker: permite instalar la app y abrirla aunque falle la conexión.
    Los datos (pedidos, clientes, etc.) los guarda Firebase, no este archivo. */
-const CACHE = 'pg-app-v101';
+const CACHE = 'pg-app-v102';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest-v5.webmanifest', './icon-v5-192.png', './icon-v5-512.png', './logo-anim-cuerpo.webp', './logo-anim-cinta.webp'];
 
 self.addEventListener('install', e => {
@@ -47,7 +47,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;           // Firebase (datos) y Google: directo a internet
   if (/\.mp4$/i.test(url.pathname) || req.headers.has('range')) return;   // videos: directo, sin guardar
   /* Primero internet (así ves la última versión), pero si tarda más de 3 segundos abre lo guardado */
-  const red = fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; });
+  const fresco = req.mode === 'navigate' || /\.(html|js|webmanifest)$/i.test(url.pathname);   // la app siempre pregunta si hay versión nueva
+  const red = (fresco ? fetch(req.mode === 'navigate' ? url.href : req, {cache: 'no-cache', credentials: 'same-origin'}) : fetch(req)).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; });
   const guardado = caches.match(req, {ignoreSearch: req.mode === 'navigate'}).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : null));
   e.respondWith(new Promise(resolve => {
     let listo = false;
