@@ -1494,22 +1494,27 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
 #menuBtn{border-radius:50%!important;cursor:pointer;outline:none!important;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #8F867D,0 4px 10px rgba(0,0,0,.25)!important}
 .menu-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#C0392B;border:2.5px solid #fff;z-index:3;pointer-events:none}
 .menu-dot[hidden]{display:none}
-#menuOv .menu-box{height:auto!important;max-height:80vh;width:100%;max-width:460px;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden}
-@media (min-width:900px){ #menuOv .menu-box{border-radius:24px} }
-.menu-head{display:flex;align-items:center;gap:14px;padding:22px 18px 16px}
-.menu-head img{width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--c-bg,#fff),0 0 0 3.5px #8F867D}
-.menu-head div{flex:1;display:flex;flex-direction:column}
-.menu-head b{font-family:var(--head);font-weight:600;font-size:1.3rem}
-.menu-head small{color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;margin-top:2px}
-.menu-list{padding:4px 12px 22px;display:flex;flex-direction:column;gap:8px}
-.menu-row{display:flex;align-items:center;gap:14px;width:100%;padding:15px 14px;border:1.5px solid #8F867D;border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:1rem;text-align:left}
-.menu-row .mr-ic{font-size:1.3rem;width:28px;text-align:center}
-.menu-row .mr-t{flex:1}
-.menu-row .mr-n{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#C0392B;color:#fff;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center}
-.menu-row .mr-n[hidden]{display:none}
-.menu-row .mr-ch{color:var(--muted);font-size:1.3rem}
-:root[data-theme="dark"] .menu-row{border-color:#5E564F}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .menu-row{border-color:#5E564F} }
+#menuOv .menu-box{height:auto!important;max-height:88vh;width:100%;max-width:480px;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:auto;padding:0 14px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:900px){ #menuOv .menu-box{border-radius:28px} }
+.menu-grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:10px auto 12px}
+.menu-hero{display:flex;align-items:center;gap:14px;padding:18px 16px;border-radius:22px;background:linear-gradient(135deg,#8A7B6D 0%,#5A4F45 55%,#3A332E 100%);color:#fff;box-shadow:0 14px 30px -18px rgba(40,30,20,.7)}
+.menu-hero img{width:62px;height:62px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.menu-hero .mh-t{flex:1;display:flex;flex-direction:column;min-width:0}
+.menu-hero b{font-family:var(--head);font-weight:600;font-size:1.35rem;line-height:1.15}
+.menu-hero small{color:rgba(255,255,255,.78);font-weight:600;font-size:.84rem;margin-top:3px}
+.menu-hero .calc-x{background:rgba(255,255,255,.18)!important;color:#fff!important;border:0!important}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 14px 13px;border:1.5px solid #8F867D;border-radius:20px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .12s, background .12s}
+.mtile:active{transform:scale(.97);background:var(--soft)}
+.mtile .mt-ic{width:42px;height:42px;border-radius:14px;background:var(--soft);display:grid;place-items:center;margin-bottom:8px;color:#5A4F45}
+.mtile .mt-ic svg{width:22px;height:22px}
+.mtile b{font-family:var(--head);font-weight:600;font-size:.98rem}
+.mtile small{color:var(--muted);font-size:.76rem;font-weight:600}
+.mtile .mr-n{position:absolute;top:12px;right:12px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#C0392B;color:#fff;font-size:.8rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.mtile .mr-n[hidden]{display:none}
+.menu-foot{text-align:center;color:var(--muted);font-size:.74rem;font-weight:600;margin:14px 0 0;letter-spacing:.03em}
+:root[data-theme="dark"] .mtile{border-color:#5E564F} :root[data-theme="dark"] .mtile .mt-ic{color:#D9CFC5}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mtile{border-color:#5E564F} :root:not([data-theme="light"]) .mtile .mt-ic{color:#D9CFC5} }
 </style>
 </head>
 <body>
@@ -1904,7 +1909,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 105</p>
+    <p class="ver">versión app 106</p>
   </div>
 </div>
 
@@ -1920,13 +1925,10 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
 <button type="button" id="calcFab" aria-label="Abrir calculadora (podés arrastrarla)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="7.5" y="5.5" width="9" height="4" rx="1.2" fill="currentColor" opacity=".9"/><circle cx="8.6" cy="13" r="1.1" fill="currentColor"/><circle cx="12" cy="13" r="1.1" fill="currentColor"/><circle cx="15.4" cy="13" r="1.1" fill="currentColor"/><circle cx="8.6" cy="16.6" r="1.1" fill="currentColor"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/><circle cx="15.4" cy="16.6" r="1.1" fill="currentColor"/></svg></button>
 <div id="menuOv" class="catov" hidden role="dialog" aria-label="Menú">
   <div class="cat-box res-box menu-box">
-    <div class="menu-head"><img src="logo.png" alt=""><div><b>¡Hola, Pablo!</b><small>PG Estilo Rústico</small></div><button type="button" class="calc-x" id="menuClose" aria-label="Cerrar">✕</button></div>
-    <div class="menu-list">
-      <button type="button" class="menu-row" data-menu="compBtn"><span class="mr-ic">🛒</span><span class="mr-t">Lista de compras</span><span class="mr-n" id="menuCompN" hidden></span><span class="mr-ch">›</span></button>
-      <button type="button" class="menu-row" data-menu="bellBtn"><span class="mr-ic">🔔</span><span class="mr-t">Avisos</span><span class="mr-n" id="menuBellN" hidden></span><span class="mr-ch">›</span></button>
-      <button type="button" class="menu-row" data-menu="redBtnAj"><span class="mr-ic">📣</span><span class="mr-t">Publicar en redes</span><span class="mr-ch">›</span></button>
-      <button type="button" class="menu-row" data-menu="ajGear"><span class="mr-ic">⚙️</span><span class="mr-t">Ajustes</span><span class="mr-ch">›</span></button>
-    </div>
+    <div class="menu-grab" aria-hidden="true"></div>
+    <div class="menu-hero"><img src="logo.png" alt=""><div class="mh-t"><b>¡Hola, Pablo!</b><small id="menuFecha"></small></div><button type="button" class="calc-x" id="menuClose" aria-label="Cerrar">✕</button></div>
+    <div class="menu-grid"><button type="button" class="mtile" data-menu="compBtn"><span class="mt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.3"/><circle cx="9.5" cy="19" r="1.2"/><circle cx="16.5" cy="19" r="1.2"/></svg></span><b>Lista de compras</b><small>Material que falta</small><span class="mr-n" id="menuCompN" hidden></span></button><button type="button" class="mtile" data-menu="bellBtn"><span class="mt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><b>Avisos</b><small>Entregas y pagos</small><span class="mr-n" id="menuBellN" hidden></span></button><button type="button" class="mtile" data-menu="madBtn"><span class="mt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M9 7.2c0-.6 1.3-1 3-1s3 .4 3 1-1.3 1-3 1-3-.4-3-1z"/></svg></span><b>Precio madera</b><small>Tablas x 3 metros</small></button><button type="button" class="mtile" data-menu="resBtn2"><span class="mt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>Resumen del mes</b><small>Cobrado y ganancia</small></button><button type="button" class="mtile" data-menu="redBtnAj"><span class="mt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></span><b>Publicar en redes</b><small>Foto con tu logo</small></button><button type="button" class="mtile" data-menu="ajGear"><span class="mt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><b>Ajustes</b><small>Copia, sonidos y más</small></button></div>
+    <p class="menu-foot">PG Estilo Rústico · <span id="menuVer"></span></p>
   </div>
 </div>
 <div id="madOv" class="catov" hidden role="dialog" aria-label="Precio de la madera">
@@ -3280,7 +3282,25 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
   }
   try{ var mo = new MutationObserver(menuSync); mo.observe($('compN'), {attributes:true, childList:true, characterData:true, subtree:true}); mo.observe($('bellN'), {attributes:true, childList:true, characterData:true, subtree:true}); }catch(_){}
   window.addEventListener('resize', menuSync); setTimeout(menuSync, 800);
-  function menuOpen(){ menuSync(); $('menuOv').hidden = false; document.documentElement.classList.add('ov-open'); }
+  function menuOpen(){
+    menuSync();
+    try{ var fx = new Date().toLocaleDateString('es-AR', {weekday:'long', day:'numeric', month:'long'}); $('menuFecha').textContent = fx.charAt(0).toUpperCase()+fx.slice(1); var v = document.querySelector('.ver'); $('menuVer').textContent = v ? v.textContent : ''; }catch(_){}
+    $('menuOv').hidden = false; document.documentElement.classList.add('ov-open');
+  }
+  /* Volver al menú cuando cerrás algo que abriste desde el menú (con atrás o con la X) */
+  var MENU_OVS = ['compras','avisos','madOv','resumen','redOv','ajOv','histOv','nafOv'], menuDesde = null, menuIntento = 0;
+  function ovVisible(){ return MENU_OVS.filter(function(id){ var e = $(id); return e && !e.hidden; }); }
+  window.addEventListener('popstate', function(){ menuIntento = Date.now(); });
+  document.addEventListener('click', function(e){ var t = e.target; if(t.closest('.calc-x,[id$="Close"],#mZoomX') || (t.classList && t.classList.contains('catov'))) menuIntento = Date.now(); }, true);
+  try{ new MutationObserver(function(){
+    if(!menuDesde) return;
+    setTimeout(function(){
+      var abiertos = ovVisible();
+      if(abiertos.length) return;
+      var intento = Date.now() - menuIntento < 700; menuDesde = null;
+      if(intento && $('menuOv').hidden && !state.editing) menuOpen();
+    }, 0);
+  }).observe(document.body, {subtree:true, attributes:true, attributeFilter:['hidden']}); }catch(_){}
   function menuClose(){ $('menuOv').hidden = true; document.documentElement.classList.remove('ov-open'); }
   $('menuBtn').addEventListener('click', menuOpen);
   $('menuBtn').addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); menuOpen(); } });
@@ -3288,7 +3308,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
   $('menuOv').addEventListener('click', function(e){
     if(e.target.id==='menuOv'){ menuClose(); return; }
     var r = e.target.closest('[data-menu]'); if(!r) return;
-    var t = $(r.getAttribute('data-menu')); menuClose(); if(t) setTimeout(function(){ t.click(); }, 60);
+    var t = $(r.getAttribute('data-menu')); menuClose(); if(t) setTimeout(function(){ t.click(); setTimeout(function(){ menuDesde = ovVisible()[0] || null; }, 120); }, 60);
   });
   /* ---------- Precio madera (v101) ---------- */
   function madRender(){
