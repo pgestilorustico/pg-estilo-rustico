@@ -1486,6 +1486,8 @@ body:not(.v-pedidos) .madbar{display:none!important}
 .updbar[hidden]{display:none}
 
 /* v103: menú del logo (como la app de Ford) */
+#menuOv{z-index:40!important}
+#menuOv.debajo{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #menuBtn:focus,#menuBtn:focus-visible{outline:none!important}
 #menuBtn:active{transform:scale(.93)}
 header.brand #compBtn,header.brand #bellBtn,header.brand #ajGear{display:none!important}
@@ -1909,7 +1911,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 106</p>
+    <p class="ver">versión app 107</p>
   </div>
 </div>
 
@@ -3055,7 +3057,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     function vis(id){ var e = document.getElementById(id); return !!(e && !e.hidden); }
     function atras(){
       if(vis('docView')){ closeDocView(); return true; }
-      var ov = [['menuOv','menuClose'],['madOv','madClose'],['redOv','redClose'],['mZoom','mZoomX'],['nafOv','nafClose'],['histOv','histClose'],['ajOv','ajClose'],['compras','compClose'],['cat','catClose'],['placas','plClose'],['resumen','resClose'],['cpick','cpClose'],['avisos','avClose'],['calc','calcClose']];
+      var ov = [['madOv','madClose'],['redOv','redClose'],['mZoom','mZoomX'],['nafOv','nafClose'],['histOv','histClose'],['ajOv','ajClose'],['compras','compClose'],['cat','catClose'],['placas','plClose'],['resumen','resClose'],['cpick','cpClose'],['avisos','avClose'],['calc','calcClose'],['menuOv','menuClose']];
       for(var i=0;i<ov.length;i++){ if(vis(ov[i][0])){ var cb = document.getElementById(ov[i][1]); if(cb) cb.click(); else { document.getElementById(ov[i][0]).hidden = true; document.documentElement.classList.remove('ov-open'); } return true; } }
       if(state.editing){ if(document.querySelector('.pgd-bg')) return true; pgDialog({title:'¿Salir sin guardar?', msg:'Los cambios que hiciste se van a perder.', cancel:'Seguir editando', ok:'Salir', danger:true}).then(function(si){ if(si){ showEditor(false); window.scrollTo(0,0); } }); return true; }
       if(state.view && state.view!=='pedidos'){ setView('pedidos'); window.scrollTo(0,0); return true; }
@@ -3065,7 +3067,28 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
       if(window.pageYOffset > 150){ window.scrollTo({top:0, behavior:'smooth'}); return true; }
       return false;
     }
-    window.addEventListener('popstate', function(){ var h = false; try{ h = atras(); }catch(_){ h = true; } if(h){ try{ history.pushState({pg:'app'}, ''); }catch(_){} } else { history.back(); } });
+    /* v107: cada ventana que abrís agrega un paso al "atrás" (así el celular no saltea pasos ni cierra la app) */
+    var OVS = ['docView','madOv','redOv','mZoom','nafOv','histOv','ajOv','compras','cat','placas','resumen','cpick','avisos','calc','menuOv'];
+    var hDepth = 0, popsPend = 0, ignPop = 0;
+    function arreglarFondo(){ var alguno = OVS.some(function(id){ return id!=='calc' && vis(id); }); document.documentElement.classList.toggle('ov-open', alguno); var m = $('menuOv'); if(m) m.classList.toggle('debajo', !m.hidden && OVS.some(function(id){ return id!=='menuOv' && id!=='calc' && vis(id); })); }
+    try{ new MutationObserver(function(muts){
+      muts.forEach(function(mu){
+        var el = mu.target; if(!el.id || OVS.indexOf(el.id)<0) return;
+        var antesVisible = mu.oldValue === null, ahoraVisible = !el.hidden;
+        if(!antesVisible && ahoraVisible){ try{ history.pushState({pg:'ov'}, ''); hDepth++; }catch(_){} }
+        else if(antesVisible && !ahoraVisible){
+          if(popsPend > 0){ popsPend--; hDepth = Math.max(0, hDepth-1); }
+          else if(hDepth > 0){ hDepth--; ignPop++; try{ history.back(); }catch(_){ ignPop--; } }
+        }
+      });
+      arreglarFondo();
+    }).observe(document.body, {subtree:true, attributes:true, attributeFilter:['hidden'], attributeOldValue:true}); }catch(_){}
+    window.addEventListener('popstate', function(){
+      if(ignPop > 0){ ignPop--; return; }
+      if(hDepth > 0){ popsPend++; var ok = false; try{ ok = atras(); }catch(_){ ok = true; } if(!ok){ popsPend--; hDepth--; } return; }
+      var h = false; try{ h = atras(); }catch(_){ h = true; }
+      if(h){ try{ history.pushState({pg:'app'}, ''); }catch(_){} } else { history.back(); }
+    });
   })();
   $('avisos').addEventListener('click', function(e){
     if(e.target===$('avisos')){ avClose(); return; }
@@ -3287,20 +3310,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     try{ var fx = new Date().toLocaleDateString('es-AR', {weekday:'long', day:'numeric', month:'long'}); $('menuFecha').textContent = fx.charAt(0).toUpperCase()+fx.slice(1); var v = document.querySelector('.ver'); $('menuVer').textContent = v ? v.textContent : ''; }catch(_){}
     $('menuOv').hidden = false; document.documentElement.classList.add('ov-open');
   }
-  /* Volver al menú cuando cerrás algo que abriste desde el menú (con atrás o con la X) */
-  var MENU_OVS = ['compras','avisos','madOv','resumen','redOv','ajOv','histOv','nafOv'], menuDesde = null, menuIntento = 0;
-  function ovVisible(){ return MENU_OVS.filter(function(id){ var e = $(id); return e && !e.hidden; }); }
-  window.addEventListener('popstate', function(){ menuIntento = Date.now(); });
-  document.addEventListener('click', function(e){ var t = e.target; if(t.closest('.calc-x,[id$="Close"],#mZoomX') || (t.classList && t.classList.contains('catov'))) menuIntento = Date.now(); }, true);
-  try{ new MutationObserver(function(){
-    if(!menuDesde) return;
-    setTimeout(function(){
-      var abiertos = ovVisible();
-      if(abiertos.length) return;
-      var intento = Date.now() - menuIntento < 700; menuDesde = null;
-      if(intento && $('menuOv').hidden && !state.editing) menuOpen();
-    }, 0);
-  }).observe(document.body, {subtree:true, attributes:true, attributeFilter:['hidden']}); }catch(_){}
+
   function menuClose(){ $('menuOv').hidden = true; document.documentElement.classList.remove('ov-open'); }
   $('menuBtn').addEventListener('click', menuOpen);
   $('menuBtn').addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); menuOpen(); } });
@@ -3308,7 +3318,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
   $('menuOv').addEventListener('click', function(e){
     if(e.target.id==='menuOv'){ menuClose(); return; }
     var r = e.target.closest('[data-menu]'); if(!r) return;
-    var t = $(r.getAttribute('data-menu')); menuClose(); if(t) setTimeout(function(){ t.click(); setTimeout(function(){ menuDesde = ovVisible()[0] || null; }, 120); }, 60);
+    var t = $(r.getAttribute('data-menu')); if(t) t.click();
   });
   /* ---------- Precio madera (v101) ---------- */
   function madRender(){
