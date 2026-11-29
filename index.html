@@ -1486,10 +1486,12 @@ body:not(.v-pedidos) .madbar{display:none!important}
 .updbar[hidden]{display:none}
 
 /* v103: menú del logo (como la app de Ford) */
+#menuBtn:focus,#menuBtn:focus-visible{outline:none!important}
+#menuBtn:active{transform:scale(.93)}
 header.brand #compBtn,header.brand #bellBtn,header.brand #ajGear{display:none!important}
 header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
 @media (min-width:900px){ header.brand .brand-txt{margin-right:200px!important} }
-#menuBtn{border-radius:50%!important;cursor:pointer;outline-offset:3px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #8F867D,0 4px 10px rgba(0,0,0,.25)!important}
+#menuBtn{border-radius:50%!important;cursor:pointer;outline:none!important;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #8F867D,0 4px 10px rgba(0,0,0,.25)!important}
 .menu-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#C0392B;border:2.5px solid #fff;z-index:3;pointer-events:none}
 .menu-dot[hidden]{display:none}
 #menuOv .menu-box{height:auto!important;max-height:80vh;width:100%;max-width:460px;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden}
@@ -1902,7 +1904,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 104</p>
+    <p class="ver">versión app 105</p>
   </div>
 </div>
 
