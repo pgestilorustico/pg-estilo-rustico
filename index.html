@@ -1484,6 +1484,30 @@ body:not(.v-pedidos) .madbar{display:none!important}
 /* v102: aviso de versión nueva */
 .updbar{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;padding:13px 16px;border:0;border-radius:16px;background:#2E2824;color:#fff;font:inherit;font-size:.9rem;box-shadow:0 10px 26px -10px rgba(0,0,0,.5);text-align:center}
 .updbar[hidden]{display:none}
+
+/* v103: menú del logo (como la app de Ford) */
+header.brand #compBtn,header.brand #bellBtn,header.brand #ajGear{display:none!important}
+header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
+@media (min-width:900px){ header.brand .brand-txt{margin-right:200px!important} }
+#menuBtn{border-radius:50%!important;cursor:pointer;outline-offset:3px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #8F867D,0 4px 10px rgba(0,0,0,.25)!important}
+.menu-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#C0392B;border:2.5px solid #fff;z-index:3;pointer-events:none}
+.menu-dot[hidden]{display:none}
+#menuOv .menu-box{height:auto!important;max-height:80vh;width:100%;max-width:460px;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:900px){ #menuOv .menu-box{border-radius:24px} }
+.menu-head{display:flex;align-items:center;gap:14px;padding:22px 18px 16px}
+.menu-head img{width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--c-bg,#fff),0 0 0 3.5px #8F867D}
+.menu-head div{flex:1;display:flex;flex-direction:column}
+.menu-head b{font-family:var(--head);font-weight:600;font-size:1.3rem}
+.menu-head small{color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;margin-top:2px}
+.menu-list{padding:4px 12px 22px;display:flex;flex-direction:column;gap:8px}
+.menu-row{display:flex;align-items:center;gap:14px;width:100%;padding:15px 14px;border:1.5px solid #8F867D;border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:1rem;text-align:left}
+.menu-row .mr-ic{font-size:1.3rem;width:28px;text-align:center}
+.menu-row .mr-t{flex:1}
+.menu-row .mr-n{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#C0392B;color:#fff;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center}
+.menu-row .mr-n[hidden]{display:none}
+.menu-row .mr-ch{color:var(--muted);font-size:1.3rem}
+:root[data-theme="dark"] .menu-row{border-color:#5E564F}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .menu-row{border-color:#5E564F} }
 </style>
 </head>
 <body>
@@ -1503,7 +1527,7 @@ body:not(.v-pedidos) .madbar{display:none!important}
 </div>
 <div class="wrap">
   <header class="brand">
-    <img class="logo" alt="Logo PG Estilo Rústico" src="logo.png">
+    <img class="logo" id="menuBtn" role="button" tabindex="0" aria-label="Abrir menú" alt="Menú PG Estilo Rústico" src="logo.png"><span class="menu-dot" id="menuDot" hidden></span>
     <div class="brand-txt"><span class="brand-mini">PG Estilo Rústico</span><h1 id="hola">Hola, Pablo</h1><p id="hoyTxt"></p></div>
     <div class="hbtns"><button type="button" class="hbtn hbell" id="compBtn" aria-haspopup="dialog" aria-label="Lista de compras"><svg class="calc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.4" fill="currentColor"/><circle cx="16.5" cy="19" r="1.4" fill="currentColor"/></svg><span class="bell-n" id="compN" hidden></span><span class="calc-txt"> Compras</span></button><button type="button" class="hbtn hbell" id="bellBtn" aria-label="Avisos"><svg class="calc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="bell-n" id="bellN" hidden></span><span class="calc-txt"> Avisos</span></button><button type="button" class="hbtn" id="catBtn" hidden aria-haspopup="dialog" aria-label="Catálogo"><svg class="calc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c2.6-1.2 5.4-1.2 8.5.6v13.4c-3.1-1.8-5.9-1.8-8.5-.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M20.5 5.5c-2.6-1.2-5.4-1.2-8.5.6v13.4c3.1-1.8 5.9-1.8 8.5-.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 9.2c1.4-.5 2.7-.5 4 0M14.5 12.2c1.4-.5 2.7-.5 4 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="calc-txt"> Catálogo</span></button><button type="button" class="hbtn" id="ajGear" aria-label="Ajustes"><svg class="calc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" class="hbtn" id="calcBtn" aria-haspopup="dialog" aria-label="Calculadora"><svg class="calc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="7.5" y="5.5" width="9" height="4" rx="1.2" fill="currentColor" opacity=".9"/><circle cx="8.6" cy="13" r="1.1" fill="currentColor"/><circle cx="12" cy="13" r="1.1" fill="currentColor"/><circle cx="15.4" cy="13" r="1.1" fill="currentColor"/><circle cx="8.6" cy="16.6" r="1.1" fill="currentColor"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/><circle cx="15.4" cy="16.6" r="1.1" fill="currentColor"/></svg><span class="calc-txt"> Calculadora</span></button></div>
     <div class="stats" id="stats">
@@ -1878,7 +1902,7 @@ body:not(.v-pedidos) .madbar{display:none!important}
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 102</p>
+    <p class="ver">versión app 103</p>
   </div>
 </div>
 
@@ -1892,6 +1916,17 @@ body:not(.v-pedidos) .madbar{display:none!important}
   <img alt="Foto que se va a enviar">
 </div>
 <button type="button" id="calcFab" aria-label="Abrir calculadora (podés arrastrarla)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="7.5" y="5.5" width="9" height="4" rx="1.2" fill="currentColor" opacity=".9"/><circle cx="8.6" cy="13" r="1.1" fill="currentColor"/><circle cx="12" cy="13" r="1.1" fill="currentColor"/><circle cx="15.4" cy="13" r="1.1" fill="currentColor"/><circle cx="8.6" cy="16.6" r="1.1" fill="currentColor"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/><circle cx="15.4" cy="16.6" r="1.1" fill="currentColor"/></svg></button>
+<div id="menuOv" class="catov" hidden role="dialog" aria-label="Menú">
+  <div class="cat-box res-box menu-box">
+    <div class="menu-head"><img src="logo.png" alt=""><div><b>¡Hola, Pablo!</b><small>PG Estilo Rústico</small></div><button type="button" class="calc-x" id="menuClose" aria-label="Cerrar">✕</button></div>
+    <div class="menu-list">
+      <button type="button" class="menu-row" data-menu="compBtn"><span class="mr-ic">🛒</span><span class="mr-t">Lista de compras</span><span class="mr-n" id="menuCompN" hidden></span><span class="mr-ch">›</span></button>
+      <button type="button" class="menu-row" data-menu="bellBtn"><span class="mr-ic">🔔</span><span class="mr-t">Avisos</span><span class="mr-n" id="menuBellN" hidden></span><span class="mr-ch">›</span></button>
+      <button type="button" class="menu-row" data-menu="redBtnAj"><span class="mr-ic">📣</span><span class="mr-t">Publicar en redes</span><span class="mr-ch">›</span></button>
+      <button type="button" class="menu-row" data-menu="ajGear"><span class="mr-ic">⚙️</span><span class="mr-t">Ajustes</span><span class="mr-ch">›</span></button>
+    </div>
+  </div>
+</div>
 <div id="madOv" class="catov" hidden role="dialog" aria-label="Precio de la madera">
   <div class="cat-box res-box mad-box">
     <div class="cat-top av-top"><strong>🪵 Precio madera</strong><span class="cat-acts"><button type="button" class="calc-x" id="madClose" aria-label="Cerrar">✕</button></span></div>
@@ -3017,7 +3052,7 @@ body:not(.v-pedidos) .madbar{display:none!important}
     function vis(id){ var e = document.getElementById(id); return !!(e && !e.hidden); }
     function atras(){
       if(vis('docView')){ closeDocView(); return true; }
-      var ov = [['madOv','madClose'],['redOv','redClose'],['mZoom','mZoomX'],['nafOv','nafClose'],['histOv','histClose'],['ajOv','ajClose'],['compras','compClose'],['cat','catClose'],['placas','plClose'],['resumen','resClose'],['cpick','cpClose'],['avisos','avClose'],['calc','calcClose']];
+      var ov = [['menuOv','menuClose'],['madOv','madClose'],['redOv','redClose'],['mZoom','mZoomX'],['nafOv','nafClose'],['histOv','histClose'],['ajOv','ajClose'],['compras','compClose'],['cat','catClose'],['placas','plClose'],['resumen','resClose'],['cpick','cpClose'],['avisos','avClose'],['calc','calcClose']];
       for(var i=0;i<ov.length;i++){ if(vis(ov[i][0])){ var cb = document.getElementById(ov[i][1]); if(cb) cb.click(); else { document.getElementById(ov[i][0]).hidden = true; document.documentElement.classList.remove('ov-open'); } return true; } }
       if(state.editing){ if(document.querySelector('.pgd-bg')) return true; pgDialog({title:'¿Salir sin guardar?', msg:'Los cambios que hiciste se van a perder.', cancel:'Seguir editando', ok:'Salir', danger:true}).then(function(si){ if(si){ showEditor(false); window.scrollTo(0,0); } }); return true; }
       if(state.view && state.view!=='pedidos'){ setView('pedidos'); window.scrollTo(0,0); return true; }
@@ -3233,6 +3268,27 @@ body:not(.v-pedidos) .madbar{display:none!important}
   function nafClose(){ $('nafOv').hidden = true; document.documentElement.classList.remove('ov-open'); }
 
 
+
+  /* ---------- Menú del logo (v103) ---------- */
+  function menuSync(){
+    var c = $('compN'), b = $('bellN');
+    $('menuCompN').textContent = c.textContent; $('menuCompN').hidden = c.hidden;
+    $('menuBellN').textContent = b.textContent; $('menuBellN').hidden = b.hidden;
+    $('menuDot').hidden = c.hidden && b.hidden;
+    try{ var L = $('menuBtn'), hb = L.parentNode.getBoundingClientRect(), r = L.getBoundingClientRect(), d = $('menuDot'); d.style.left = (r.right - hb.left - 13)+'px'; d.style.top = (r.top - hb.top - 2)+'px'; }catch(_){}
+  }
+  try{ var mo = new MutationObserver(menuSync); mo.observe($('compN'), {attributes:true, childList:true, characterData:true, subtree:true}); mo.observe($('bellN'), {attributes:true, childList:true, characterData:true, subtree:true}); }catch(_){}
+  window.addEventListener('resize', menuSync); setTimeout(menuSync, 800);
+  function menuOpen(){ menuSync(); $('menuOv').hidden = false; document.documentElement.classList.add('ov-open'); }
+  function menuClose(){ $('menuOv').hidden = true; document.documentElement.classList.remove('ov-open'); }
+  $('menuBtn').addEventListener('click', menuOpen);
+  $('menuBtn').addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); menuOpen(); } });
+  $('menuClose').addEventListener('click', menuClose);
+  $('menuOv').addEventListener('click', function(e){
+    if(e.target.id==='menuOv'){ menuClose(); return; }
+    var r = e.target.closest('[data-menu]'); if(!r) return;
+    var t = $(r.getAttribute('data-menu')); menuClose(); if(t) setTimeout(function(){ t.click(); }, 60);
+  });
   /* ---------- Precio madera (v101) ---------- */
   function madRender(){
     $('madRows').innerHTML = PRECIOS_TABLAS.map(function(p){ return '<tr><td><b>'+p[0]+'</b></td><td>'+p[1]+' cm</td><td class="r"><b>'+money.format(p[2])+'</b></td><td class="r pm">'+money.format(Math.round(p[2]/3))+'</td></tr>'; }).join('');
