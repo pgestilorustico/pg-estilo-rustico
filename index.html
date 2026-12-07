@@ -1517,6 +1517,9 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
 .menu-foot{text-align:center;color:var(--muted);font-size:.74rem;font-weight:600;margin:14px 0 0;letter-spacing:.03em}
 :root[data-theme="dark"] .mtile{border-color:#5E564F} :root[data-theme="dark"] .mtile .mt-ic{color:#D9CFC5}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mtile{border-color:#5E564F} :root:not([data-theme="light"]) .mtile .mt-ic{color:#D9CFC5} }
+
+/* v109: Pedido y Medidas bajan de renglón solos */
+#form textarea.autoalto{min-height:0!important;max-height:none!important;overflow:hidden!important;resize:none!important;line-height:1.35;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -1597,7 +1600,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
       <datalist id="cliList"></datalist>
     </label>
     <label class="f">Pedido
-      <input type="text" autocapitalize="sentences" id="fPedido" autocomplete="off" placeholder="Ej: Mesa de comedor de pino">
+      <textarea rows="1" class="autoalto" autocapitalize="sentences" id="fPedido" autocomplete="off" enterkeyhint="next" placeholder="Ej: Mesa de comedor de pino"></textarea>
     </label>
     <button type="button" class="catpick-btn" id="catPickBtn"><svg class="nav-ic" viewBox="0 0 24 24"><path d="M3.5 5.5c2.6-1.2 5.4-1.2 8.5.6v13.4c-3.1-1.8-5.9-1.8-8.5-.6zM20.5 5.5c-2.6-1.2-5.4-1.2-8.5.6v13.4c3.1-1.8 5.9-1.8 8.5-.6z"/></svg>Elegir del catálogo<small>completa nombre, medidas, precio y foto</small></button>
     <div id="tplBox" class="tplbox" hidden>
@@ -1606,7 +1609,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     </div>
     <p id="tplMsg" class="tpl-msg" hidden></p>
     <label class="f">Medidas del mueble
-      <input type="text" autocapitalize="sentences" id="fMedidas" autocomplete="off" placeholder="Ej: 180 x 80 x 75 cm">
+      <textarea rows="1" class="autoalto" autocapitalize="sentences" id="fMedidas" autocomplete="off" enterkeyhint="next" placeholder="Ej: 180 x 80 x 75 cm"></textarea>
     </label>
     <div class="f" style="margin-bottom:12px">
       <span style="font-weight:500;font-size:.92rem">Fotos del mueble</span>
@@ -1909,7 +1912,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 108</p>
+    <p class="ver">versión app 109</p>
   </div>
   </div>
   </details>
@@ -3561,7 +3564,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     if(e.target===$('cpick')){ cpClose(); return; }
     var b = e.target.closest && e.target.closest('[data-cp]'); if(!b) return;
     var p = catProds[parseInt(b.getAttribute('data-cp'),10)]; if(!p) return;
-    $('fPedido').value = p.name; if(p.med) $('fMedidas').value = p.med;
+    $('fPedido').value = p.name; if(p.med) $('fMedidas').value = p.med; try{ autoAltoTodos(); }catch(_){}
     var pn = parseInt(String(p.price).replace(/[^\d]/g,''),10); if(pn){ $('fPrecio').value = pn; $('fPrecio').dispatchEvent(new Event('input',{bubbles:true})); }
     cpClose();
     $('tplMsg').textContent = 'Listo: cargué "'+p.name+'" del catálogo. Revisá el precio y las medidas.'; $('tplMsg').hidden = false;
@@ -3855,6 +3858,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
   $('form').addEventListener('change', function(){ updSecs(); });
   $('form').addEventListener('click', function(){ setTimeout(updSecs, 50); });
   function openForm(o){
+    setTimeout(function(){ try{ autoAltoTodos(); }catch(_){} }, 60);
     state.draft = o ? JSON.parse(JSON.stringify(o)) : {id:newId(), fotos:[], creado:new Date().toISOString(), fecha:(function(){var n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})()};
     var d = state.draft;
     $('formTitle').textContent = o ? 'Editar pedido' : 'Nuevo pedido';
@@ -4989,6 +4993,16 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
   window.addEventListener('unhandledrejection', function(e){ showErr(e.reason); });
   $('form').addEventListener('submit', submitForm);
   $('fPedido').addEventListener('input', sugerirPlantillas);
+  /* Pedido y Medidas: el cuadro crece cuando el texto no entra en un renglón (v109) */
+  function autoAlto(el){ if(!el || !el.offsetParent) return; el.style.setProperty('height','0px','important'); el.style.setProperty('height', (el.scrollHeight + 2)+'px', 'important'); }
+  function autoAltoTodos(){ document.querySelectorAll('textarea.autoalto').forEach(autoAlto); }
+  document.querySelectorAll('textarea.autoalto').forEach(function(el){
+    el.addEventListener('input', function(){ if(/\n/.test(el.value)){ var p = el.selectionStart; el.value = el.value.replace(/\s*\n+\s*/g,' '); try{ el.setSelectionRange(p-1,p-1); }catch(_){} } autoAlto(el); });
+    el.addEventListener('focus', function(){ autoAlto(el); });
+    el.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); var campos = Array.from(document.querySelectorAll('#form input:not([type=hidden]):not([disabled]), #form textarea, #form select')).filter(function(x){ return x.offsetParent; }), i = campos.indexOf(el); if(i>=0 && campos[i+1]) campos[i+1].focus(); else el.blur(); } });
+  });
+  window.addEventListener('resize', autoAltoTodos);
+
   ['fMadPrecio','fMelPrecio','fTorPrecio','fTapaPrecio','fOtrosPrecio','fManoPrecio','fPrecio','fHerrPrecio'].forEach(function(i){ $(i).addEventListener('input', updSuma); });
   $('sform').addEventListener('submit', submitStock);
   $('cform').addEventListener('submit', submitCliente);
