@@ -1520,6 +1520,15 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
 
 /* v109: Pedido y Medidas bajan de renglón solos */
 #form textarea.autoalto{min-height:0!important;max-height:none!important;overflow:hidden!important;resize:none!important;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+
+/* v110: aviso de conexión */
+.redbar{margin:10px 0 0;padding:11px 14px;border-radius:14px;font-size:.86rem;font-weight:600;line-height:1.35}
+.redbar[hidden]{display:none}
+.redbar.off{background:#FFF4E0;color:#6B4400;border:1.5px solid #E9C58A}
+.redbar.sub{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.redbar.mal{background:#FDECEA;color:#8E2A20;border:1.5px solid #E7A59D}
+:root[data-theme="dark"] .redbar.off{background:#3A2E1C;color:#F2CF8E;border-color:#6B5228}
+:root[data-theme="dark"] .redbar.mal{background:#3B1F1B;color:#F2B3AA;border-color:#6E2E26}
 </style>
 </head>
 <body>
@@ -1557,6 +1566,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
   </header>
 
   <button type="button" id="updBar" class="updbar" hidden>✨ Hay una versión nueva de la app · <b>Tocá para actualizar</b></button>
+  <div id="redBar" class="redbar" hidden></div>
   <div id="notice"></div>
 
   <nav class="views" aria-label="Secciones">
@@ -1912,7 +1922,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 109</p>
+    <p class="ver">versión app 110</p>
   </div>
   </div>
   </details>
@@ -2262,8 +2272,34 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
   firebase.initializeApp(cfg);
   auth = firebase.auth(); fs = firebase.firestore();
   try{ fs.settings({ ignoreUndefinedProperties: true, merge: true }); }catch(_){}
-  try{ fs.enablePersistence({ synchronizeTabs: true }).catch(function(){}); }catch(_){}
-  auth.getRedirectResult().catch(function(e){ showLogin('No se pudo entrar: '+(e.message||e.code)); });
+  try{ fs.enablePersistence({ synchronizeTabs: true }).catch(function(e){ window.__sinOffline = (e && e.code) || 'error'; marcarRed(); }); }catch(_){ window.__sinOffline = 'error'; }
+  /* v110: sin internet la app sigue funcionando. Cada cambio se guarda al instante en el dispositivo
+     y Firebase lo sube solo cuando vuelve la conexión (no esperamos la respuesta del servidor). */
+  var cambiosPend = 0;
+  function marcarRed(){
+    var b = document.getElementById('redBar'); if(!b) return;
+    var off = !navigator.onLine, sinOff = !!window.__sinOffline;
+    if(off && sinOff){ b.className = 'redbar mal'; b.innerHTML = '⚠️ Sin internet. Este dispositivo no puede guardar sin conexión: no cierres la app hasta que vuelva internet.'; b.hidden = false; }
+    else if(off){ b.className = 'redbar off'; b.innerHTML = '📴 Sin internet · Podés seguir usando la app. Los cambios quedan guardados y se suben solos cuando vuelva la conexión'+(cambiosPend ? ' <b>('+cambiosPend+' pendiente'+(cambiosPend>1?'s':'')+')</b>' : '')+'.'; b.hidden = false; }
+    else if(cambiosPend){ b.className = 'redbar sub'; b.innerHTML = '⏳ Subiendo cambios…'; b.hidden = false; }
+    else b.hidden = true;
+  }
+  window.addEventListener('online', marcarRed); window.addEventListener('offline', marcarRed);
+  function esperarSubida(){ try{ fs.waitForPendingWrites().then(function(){ cambiosPend = 0; marcarRed(); }).catch(function(){}); }catch(_){} }
+  function sinEsperar(p){
+    cambiosPend++; marcarRed(); esperarSubida();
+    p.then(function(){ }, function(e){ console.warn('No se pudo guardar', e); try{ var n = document.getElementById('notice'); if(n) n.innerHTML = '<div class="notice">No se pudo guardar un cambio ('+((e&&e.code)||'error')+'). Revisá la conexión y volvé a intentarlo.</div>'; }catch(_){} });
+    return Promise.race([p, new Promise(function(r){ setTimeout(r, 1200); })]);
+  }
+  try{
+    var DR = firebase.firestore.DocumentReference && firebase.firestore.DocumentReference.prototype;
+    if(DR) ['set','update','delete'].forEach(function(m){ var o = DR[m]; if(o) DR[m] = function(){ return sinEsperar(o.apply(this, arguments)); }; });
+    var WB = firebase.firestore.WriteBatch && firebase.firestore.WriteBatch.prototype;
+    if(WB && WB.commit){ var oc = WB.commit; WB.commit = function(){ return sinEsperar(oc.apply(this, arguments)); }; }
+    var CR = firebase.firestore.CollectionReference && firebase.firestore.CollectionReference.prototype;
+    if(CR && CR.add){ var oa = CR.add; CR.add = function(){ var me = this, args = arguments, ref = me.doc(); return ref.set.apply(ref, args).then(function(){ return ref; }); }; }
+  }catch(_){}
+  auth.getRedirectResult().catch(function(e){ if(auth.currentUser || /network/.test((e&&e.code)||'') || !navigator.onLine) return; showLogin('No se pudo entrar: '+(e.message||e.code)); });
   var T0 = Date.now();
   auth.onAuthStateChanged(function(u){
     if(!u){ showLogin(); return; }
@@ -2425,7 +2461,8 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     if(state.db){
       state.col = state.db.collection('pedidos');
       flushDiag();
-      try{ applySnap(await state.col.get()); }catch(e){}
+      try{ applySnap(await state.col.get({source:'cache'})); }catch(e){}
+      if(navigator.onLine){ try{ applySnap(await Promise.race([state.col.get(), new Promise(function(_, r){ setTimeout(function(){ r(new Error('lento')); }, 4000); })])); }catch(e){} }
       subscribe();
       initStock();
       initClientes();
