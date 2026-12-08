@@ -1550,6 +1550,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
 
 /* v115: al cargar o editar un pedido se ve solo el formulario */
 body.editing header.brand #stats,body.editing header.brand .debe-line,body.editing header.brand .subtabs,body.editing header.brand #madBtn,body.editing header.brand #resBtn,body.editing #redBar.redbar.sub,body.editing #listTitle,body.editing #q,body.editing .tools .tabs,body.editing #newBtn{display:none!important}
+#form .estchips[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1616,7 +1617,7 @@ body.editing header.brand #stats,body.editing header.brand .debe-line,body.editi
   <section id="editor" class="editor" hidden>
   <form class="sheet" id="form" novalidate>
     <button type="submit" class="defbtn" tabindex="-1" aria-hidden="true"></button>
-    <h3 id="formTitle">Nuevo pedido</h3>
+    <h3 id="formTitle">Nuevo presupuesto</h3>
     <div class="estchips" role="radiogroup" aria-label="Estado del pedido">
       <label class="est est-presupuesto"><input type="radio" name="fEstado" id="fEstPresu" value="presupuesto"><span>Presupuesto</span></label>
       <label class="est est-proceso"><input type="radio" name="fEstado" id="fEstProceso" value="proceso"><span>En proceso</span></label>
@@ -1943,7 +1944,7 @@ body.editing header.brand #stats,body.editing header.brand .debe-line,body.editi
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 115</p>
+    <p class="ver">versión app 116</p>
   </div>
   </div>
   </details>
@@ -3923,7 +3924,8 @@ body.editing header.brand #stats,body.editing header.brand .debe-line,body.editi
     setTimeout(function(){ try{ autoAltoTodos(); }catch(_){} }, 60);
     state.draft = o ? JSON.parse(JSON.stringify(o)) : {id:newId(), fotos:[], creado:new Date().toISOString(), fecha:(function(){var n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})()};
     var d = state.draft;
-    $('formTitle').textContent = o ? 'Editar pedido' : 'Nuevo pedido';
+    $('formTitle').textContent = o ? 'Editar pedido' : 'Nuevo presupuesto';
+    document.querySelector('#form .estchips').hidden = !o;
     $('fCliente').value = d.cliente||''; $('fPedido').value = d.pedido||''; $('fMedidas').value = d.medidas||'';
     $('fPrecio').value = d.precio||''; $('fOtrasMad').value = d.precioOtrasMad||''; $('fEnvioOn').checked = num(d.envio)>0; $('fEnvio').value = num(d.envio)>0 ? num(d.envio) : 5000; updEnvio(); $('fSena').value = d.sena||''; $('fVence').value = d.vence||''; $('fEntrega').value = d.entrega||''; $('fFecha').value = d.fecha||'';
     $('fNotas').value = d.notas||''; $('fMadera').value = d.madera||''; $('fMadPrecio').value = d.costoMadera||''; $('fHerrPrecio').value = d.costoHerrajes||''; drawHerr(Array.isArray(d.herrajes)?JSON.parse(JSON.stringify(d.herrajes)):[]); $('herrBox').open = !!(Array.isArray(d.herrajes) && d.herrajes.length); $('fTorPrecio').value = d.costoTornillos||''; $('fTapaPrecio').value = d.costoTapacanto||''; $('fOtrosPrecio').value = d.costoOtros||''; $('fManoPrecio').value = d.costoMano||''; $('fHorasEst').value = d.horasEst||''; $('fValorHora').value = prefs.valorHora||10000; $('fMargen').value = (prefs.margen!=null && prefs.margen!=='') ? prefs.margen : ''; setTimeout(updSug, 0); if(num(d.costoTornillos)>0){ $('fOtrosPrecio').value = num(d.costoOtros) + num(d.costoTornillos); } $('fTorPrecio').value = ''; updSuma(); drawCortes(Array.isArray(d.cortes)&&d.cortes.length ? d.cortes : []); drawTablas(Array.isArray(d.tablas)?d.tablas:[]); drawMel(Array.isArray(d.melamina)?d.melamina:[]); $('fMelColor').value = d.melColor||''; $('fMelPrecio').value = d.costoMelamina||''; $('fTapa').value = d.tapacanto||''; updSuma(); var est = o ? estado(d) : 'presupuesto'; $('fEstPresu').checked = est==='presupuesto'; $('fEstRech').checked = est==='rechazado'; $('fEstProceso').checked = est==='proceso'; $('fEstSaldo').checked = est==='saldo'; $('fEstPagado').checked = est==='pagado';
