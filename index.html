@@ -1529,6 +1529,24 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
 .redbar.mal{background:#FDECEA;color:#8E2A20;border:1.5px solid #E7A59D}
 :root[data-theme="dark"] .redbar.off{background:#3A2E1C;color:#F2CF8E;border-color:#6B5228}
 :root[data-theme="dark"] .redbar.mal{background:#3B1F1B;color:#F2B3AA;border-color:#6E2E26}
+
+/* v114: ícono WhatsApp y barra de abajo crema (opción D) */
+.wa-ic{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:6px;flex:none}
+:root nav.views,:root:not([data-theme="dark"]) nav.views,:root[data-theme="light"] nav.views{background:#F1ECE6!important;border:1px solid #D8CFC5!important;box-shadow:0 12px 26px -12px rgba(0,0,0,.32)!important;align-items:center!important}
+nav.views .vtab{color:#5E544B!important;border-radius:18px!important;padding-top:7px!important;padding-bottom:7px!important;transition:background .15s,color .15s}
+nav.views .vtab .nav-ic{stroke:currentColor}
+nav.views .vtab[aria-pressed="true"]{background:#2E2824!important;color:#fff!important;font-weight:700!important}
+nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-theme="light"] nav.views .navfab{margin:0 4px!important;width:54px!important;height:54px!important;border-width:0!important;background:#75685C!important;border-color:#F1ECE6!important;color:#fff!important}
+:root[data-theme="dark"] nav.views{background:#2A2522!important;border-color:#4A423C!important}
+:root[data-theme="dark"] nav.views .vtab{color:#C9BDB1!important}
+:root[data-theme="dark"] nav.views .vtab[aria-pressed="true"]{background:#EDE6DE!important;color:#2E2824!important}
+:root[data-theme="dark"] nav.views .navfab{border-color:#2A2522!important}
+@media (prefers-color-scheme: dark){
+ :root:not([data-theme="light"]) nav.views{background:#2A2522!important;border-color:#4A423C!important}
+ :root:not([data-theme="light"]) nav.views .vtab{color:#C9BDB1!important}
+ :root:not([data-theme="light"]) nav.views .vtab[aria-pressed="true"]{background:#EDE6DE!important;color:#2E2824!important}
+ :root:not([data-theme="light"]) nav.views .navfab{border-color:#2A2522!important}
+}
 </style>
 </head>
 <body>
@@ -1922,7 +1940,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 113</p>
+    <p class="ver">versión app 114</p>
   </div>
   </div>
   </details>
@@ -3813,7 +3831,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
         aceptar: actBtn('aceptar',o.id,'btn acc', st==='rechazado' ? '✓ Al final lo aceptó' : '✓ Aceptado'),
         rechazar: actBtn('rechazar',o.id,'btn rech','✗ No aceptado'),
         reenviar: actBtn('reenviar',o.id,'btn','Volver a enviado'),
-        wa: actBtn('wa',o.id,'btn','💬 WhatsApp'),
+        wa: actBtn('wa',o.id,'btn','<svg class="wa-ic" viewBox="0 0 32 32" aria-hidden="true"><path fill="#25D366" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3z"/><path fill="#fff" d="M22.4 18.9c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.3-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.7 5.9 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.3-.7-.5z"/></svg>WhatsApp'),
         pay: actBtn('payopen',o.id,'btn good','💰 Registrar pago'),
         venc: actBtn('vencopen',o.id,'btn','📅 Fecha de pago'),
         paid: actBtn('markpaid',o.id,'btn','✓ Pagó todo'),
