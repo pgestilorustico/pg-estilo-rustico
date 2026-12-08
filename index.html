@@ -1922,7 +1922,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 110</p>
+    <p class="ver">versión app 111</p>
   </div>
   </div>
   </details>
@@ -2466,7 +2466,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
       subscribe();
       initStock();
       initClientes();
-      initGastos(); initNotas(); initModelos(); setTimeout(seedNotas, 1500); setTimeout(seedModelos, 2500); setTimeout(seedModelos2, 6000); setTimeout(seedModelos3, 9000);
+      initGastos(); initNotas(); initModelos(); setTimeout(seedNotas, 1500); setTimeout(seedNotas3, 3500); setTimeout(seedModelos, 2500); setTimeout(seedModelos2, 6000); setTimeout(seedModelos3, 9000);
     }else{
       state.loading = false; render();
       state.mem = true;
@@ -4514,6 +4514,25 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     ['Retén magnético simple blanco','Por unidad',773.82],
     ['Bisagra libro BDO sin perilla 38 mm','Por unidad',662.92]
   ];
+  var SEED_HT3 = [
+    ['MDF EXP natural 18 mm Cherry Imperial','Placa entera',215247.21],
+    ['MDF 3 mm 2,60 1° calidad negro','Placa entera',64734.63],
+    ['Tapacanto PVC 22 x 0,40 Cherry Imperial','Por metro',2761.40],
+    ['Soporte estante 5 mm','Por unidad',149.49],
+    ['Bisagra a resorte 35 mm 4 agujeros codo 0 3D','Por unidad',2537.62],
+    ['Corte de placa','Por placa',5211.46]
+  ];
+  function seedNotas3(){
+    if(!state.db) return;
+    var aj = state.db.collection('ajustes').doc('seeds');
+    aj.get().then(function(d){
+      var x = (d && d.exists) ? (d.data()||{}) : {}; if(x.ht20261207) return;
+      var b = state.db.batch();
+      SEED_HT3.forEach(function(r,i){ b.set(state.db.collection('notas').doc('ht-20261207-'+(i+1)), {mat:r[0], med:r[1], pre:r[2], donde:'Herrajes Trelew', txt:'Presupuesto N° 031578', fecha:'2026-12-07', creado:'2026-12-07T12:0'+i+':00.000Z', editado:''}); });
+      b.set(aj, {ht20261207:true}, {merge:true});
+      return b.commit();
+    }).catch(function(){});
+  }
   function seedNotas(){
     if(!state.db) return;
     var aj = state.db.collection('ajustes').doc('seeds');
