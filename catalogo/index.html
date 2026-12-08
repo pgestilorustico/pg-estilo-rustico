@@ -461,6 +461,9 @@ var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es
 #lb #ls svg{width:17px;height:17px}
 #shtoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:#27231F;color:#F3F0EE;padding:10px 16px;border-radius:999px;font:500 .88rem Inter,system-ui,sans-serif;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
 #shtoast[hidden]{display:none}
+.shr-row{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.shr-row .shr{margin-top:0;white-space:nowrap}
+.shr.ok{background:#3F6B47;border-color:#3F6B47;color:#fff}
 </style>
 <div id="shtoast" hidden></div>
 <script>
@@ -495,6 +498,9 @@ function prep(card){
   });
   cache.set(card,pr);return pr;
 }
+var ICL='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>';
+function copiar(t){return new Promise(function(res){var ok=function(){res(true)},viejo=function(){try{var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var r=document.execCommand('copy');a.remove();res(r)}catch(_){res(false)}};try{navigator.clipboard.writeText(t).then(ok,viejo)}catch(_){viejo()}})}
+function linkDe(card){var sec=card.closest('main>section');return PUB+(sec&&sec.id?'#'+sec.id:'')}
 function share(card){
   var ready=null;prep(card).then(function(r){ready=r});
   var t0=Date.now();
@@ -513,7 +519,10 @@ function share(card){
   var b=card.querySelector('.b');if(!b||!card.querySelector('h3'))return;
   var bt=document.createElement('button');bt.type='button';bt.className='shr';bt.innerHTML=IC+'Compartir';
   bt.addEventListener('click',function(){share(card)});
-  b.appendChild(bt);
+  var cp=document.createElement('button');cp.type='button';cp.className='shr';cp.innerHTML=ICL+'Copiar link';
+  cp.addEventListener('click',function(){var l=linkDe(card);copiar(l).then(function(ok){if(ok){cp.classList.add('ok');cp.innerHTML=ICL+'¡Copiado!';toast('Link copiado. Pegalo en tu historia con el sticker "Enlace".');setTimeout(function(){cp.classList.remove('ok');cp.innerHTML=ICL+'Copiar link'},2200)}else toast(l)})});
+  var row=document.createElement('div');row.className='shr-row';row.appendChild(bt);row.appendChild(cp);
+  b.appendChild(row);
   var ph=card.querySelector('.ph');if(ph)ph.addEventListener('click',function(){cur=card;prep(card)},true);
 });
 var lb=document.getElementById('lb');

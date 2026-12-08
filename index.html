@@ -1922,7 +1922,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 111</p>
+    <p class="ver">versión app 112</p>
   </div>
   </div>
   </details>
@@ -2043,7 +2043,7 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
   <div class="cat-box">
     <div class="cat-top">
       <strong><svg class="calc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c2.6-1.2 5.4-1.2 8.5.6v13.4c-3.1-1.8-5.9-1.8-8.5-.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M20.5 5.5c-2.6-1.2-5.4-1.2-8.5.6v13.4c3.1-1.8 5.9-1.8 8.5-.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 9.2c1.4-.5 2.7-.5 4 0M14.5 12.2c1.4-.5 2.7-.5 4 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Catálogo</strong>
-      <span class="cat-acts"><button type="button" class="cat-b" id="catShare">Compartir link</button><button type="button" class="calc-x" id="catClose" aria-label="Cerrar catálogo">✕</button></span>
+      <span class="cat-acts"><button type="button" class="cat-b" id="catCopy">Copiar link</button><button type="button" class="cat-b" id="catShare">Compartir</button><button type="button" class="calc-x" id="catClose" aria-label="Cerrar catálogo">✕</button></span>
     </div>
     <p class="cat-msg" id="catMsg"></p>
     <iframe id="catFrame" title="Catálogo de productos" allow="web-share; clipboard-write"></iframe>
@@ -2113,6 +2113,10 @@ header.brand .brand-txt{margin-right:70px!important;max-width:none!important}
   $('catClose').addEventListener('click', close);
   $('cat').addEventListener('click', function(e){ if(e.target===$('cat')) close(); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !$('cat').hidden) close(); });
+  $('catCopy').addEventListener('click', function(){
+    var b = this, fin = function(ok){ if(ok){ b.textContent = '¡Copiado!'; $('catMsg').textContent = 'Link del catálogo copiado. Pegalo en tu historia con el sticker "Enlace".'; setTimeout(function(){ b.textContent = 'Copiar link'; }, 2200); } else $('catMsg').textContent = PUB; };
+    try{ navigator.clipboard.writeText(PUB).then(function(){ fin(true); }, function(){ fin(false); }); }catch(_){ fin(false); }
+  });
   $('catShare').addEventListener('click', function(){
     var data = {title:'Catálogo PG Estilo Rústico', text:'Mirá mi catálogo de muebles de pino:', url:PUB};
     if(navigator.share){ navigator.share(data).catch(function(){}); return; }
