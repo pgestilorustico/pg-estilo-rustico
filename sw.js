@@ -1,13 +1,13 @@
 /* Service worker: permite instalar la app y abrirla aunque falle la conexión.
    Los datos (pedidos, clientes, etc.) los guarda Firebase, no este archivo. */
-const CACHE = 'pg-app-v118';
-const SHELL = ['./', './index.html', './firebase-config.js', './manifest-v5.webmanifest', './icon-v5-192.png', './icon-v5-512.png', './logo-anim-cuerpo.webp', './logo-anim-cinta.webp'];
+const CACHE = 'pg-app-v119';
+const SHELL = ['./index.html', './firebase-config.js', './manifest-v5.webmanifest', './icon-v5-192.png', './icon-v5-512.png', './logo-anim-cuerpo.webp', './logo-anim-cinta.webp'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'pg-avisos' && k !== 'pg-libs').map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'pg-avisos' && k !== 'pg-libs' && k !== 'pg-img').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 /* Avisos en el celular: Android despierta a la app más o menos 1 o 2 veces por día */
 function hoyISO(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -46,14 +46,13 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;           // Firebase (datos) y Google: directo a internet
   if (/\.mp4$/i.test(url.pathname) || req.headers.has('range')) return;   // videos: directo, sin guardar
-  /* Primero internet (así ves la última versión), pero si tarda más de 3 segundos abre lo guardado */
-  const fresco = req.mode === 'navigate' || /\.(html|js|webmanifest)$/i.test(url.pathname);   // la app siempre pregunta si hay versión nueva
-  const red = (fresco ? fetch(req.mode === 'navigate' ? url.href : req, {cache: 'no-cache', credentials: 'same-origin'}) : fetch(req)).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; });
-  const guardado = caches.match(req, {ignoreSearch: req.mode === 'navigate'}).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : null));
-  e.respondWith(new Promise(resolve => {
-    let listo = false;
-    const usar = r => { if (!listo && r) { listo = true; resolve(r); } };
-    const t = setTimeout(() => guardado.then(usar), 3000);
-    red.then(r => { clearTimeout(t); usar(r); }).catch(() => { clearTimeout(t); guardado.then(r => { if (r) usar(r); else if (!listo) { listo = true; resolve(Response.error()); } }); });
-  }));
+  /* v119: abre al instante con lo guardado y actualiza por detrás (la versión nueva llega con sw.js) */
+  const esImg = /\.(webp|jpe?g|png|gif|svg)$/i.test(url.pathname);
+  const nombre = esImg ? 'pg-img' : CACHE;
+  const clave = req.mode === 'navigate' ? new Request(url.origin + url.pathname.replace(/\/$/, '/index.html')) : req;
+  e.respondWith(caches.open(nombre).then(c => c.match(clave, {ignoreSearch: true}).then(guardado => {
+    const red = fetch(req.mode === 'navigate' ? url.href : req, esImg ? {} : {cache: 'no-cache', credentials: 'same-origin'}).then(res => { if (res.ok) c.put(clave, res.clone()); return res; });
+    if (guardado) { if (!esImg) e.waitUntil(red.catch(() => {})); return guardado; }
+    return red.catch(() => caches.match(clave).then(r => r || Response.error()));
+  })));
 });

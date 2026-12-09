@@ -1959,7 +1959,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 118</p>
+    <p class="ver">versión app 119</p>
   </div>
   </div>
   </details>
@@ -2296,6 +2296,9 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var resolveDb, dbReady = new Promise(function(r){ resolveDb = r; });
+  /* v119: ocultar el logo de inicio apenas termina la animación (no espera a internet) */
+  var splashOff = false;
+  window.__ocultarSplash = function(){ if(splashOff) return; splashOff = true; var lg = $('login'), wait = Math.max(0, 1400 - (Date.now() - (window.__t0||0))); setTimeout(function(){ if(!lg.classList.contains('splash')) return; lg.classList.add('fade'); setTimeout(function(){ if(lg.classList.contains('splash')){ lg.hidden = true; lg.classList.remove('fade'); } }, 380); }, wait); };
   var cfg = window.PG_FIREBASE_CONFIG, ALLOWED = String(window.PG_ALLOWED_EMAIL||'').trim().toLowerCase();
   var fs = null, auth = null;
   function showLogin(msg){ $('login').classList.remove('splash','fade'); $('login').hidden = false; $('loginText').textContent = 'Entrá con tu cuenta de Google para ver tus pedidos.'; $('gLogin').hidden = false; $('loginErr').textContent = msg||''; }
@@ -2343,10 +2346,11 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
   auth.getRedirectResult().catch(function(e){ if(auth.currentUser || /network/.test((e&&e.code)||'') || !navigator.onLine) return; showLogin('No se pudo entrar: '+(e.message||e.code)); });
   var T0 = Date.now();
   auth.onAuthStateChanged(function(u){
-    if(!u){ showLogin(); return; }
+    if(!u){ try{ localStorage.removeItem('pg-user-ok'); }catch(_){} showLogin(); return; }
     var mail = String(u.email||'').toLowerCase();
     if(ALLOWED && mail !== ALLOWED){ auth.signOut(); showLogin('La cuenta '+u.email+' no tiene acceso. Entrá con '+ALLOWED+'.'); return; }
-    var lg = $('login'), wait = Math.max(0, 1600 - (Date.now() - (window.__t0||0))); setTimeout(function(){ lg.classList.add('fade'); setTimeout(function(){ lg.hidden = true; lg.classList.remove('fade'); }, 380); }, wait); $('acctMail').textContent = u.email; try{ var fn = String(u.displayName||'').trim().split(/\s+/)[0]; if(fn) $('hola').textContent = 'Hola, '+fn; }catch(_){}
+    try{ localStorage.setItem('pg-user-ok', mail); }catch(_){}
+    window.__ocultarSplash(); $('acctMail').textContent = u.email; try{ var fn = String(u.displayName||'').trim().split(/\s+/)[0]; if(fn) $('hola').textContent = 'Hola, '+fn; }catch(_){}
     resolveDb(fs);
   });
   $('gLogin').addEventListener('click', function(){
@@ -2432,6 +2436,20 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     });
   };
   var state = {orders:[], filter:'proceso', q:'', open:null, draft:null, confirmDel:null, db:null, assets:null, col:null, mem:false, fotos:{}};
+  /* v119: copia local en el dispositivo (abre al toque aunque haya poca señal) */
+  var LOC = (function(){
+    var dbp = null;
+    function db(){ if(!dbp) dbp = new Promise(function(res){ try{ var r = indexedDB.open('pg-local', 1); r.onupgradeneeded = function(){ r.result.createObjectStore('fotos'); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ res(null); }; }catch(_){ res(null); } }); return dbp; }
+    return {
+      putFoto: function(k, v){ db().then(function(d){ if(!d) return; try{ d.transaction('fotos','readwrite').objectStore('fotos').put(v, k); }catch(_){} }); },
+      todas: function(){ return db().then(function(d){ return new Promise(function(res){ if(!d) return res({}); try{ var out = {}, st = d.transaction('fotos').objectStore('fotos'), c = st.openCursor(); c.onsuccess = function(){ var cu = c.result; if(cu){ out[cu.key] = cu.value; cu.continue(); } else res(out); }; c.onerror = function(){ res(out); }; }catch(_){ res({}); } }); }); }
+    };
+  })();
+  (function(){ var base = {}; state.fotos = new Proxy(base, { set: function(t, k, v){ var nuevo = t[k] !== v; t[k] = v; if(nuevo && typeof v==='string' && v.indexOf('data:')===0) LOC.putFoto(k, v); return true; } }); })();
+  var fotosLocales = LOC.todas().then(function(m){ Object.keys(m).forEach(function(k){ state.fotos[k] = m[k]; }); return m; }).catch(function(){ return {}; });
+  function guardarCopia(clave, lista){ try{ localStorage.setItem(clave, JSON.stringify(lista)); }catch(_){} }
+  function leerCopia(clave){ try{ var x = JSON.parse(localStorage.getItem(clave)||'null'); return Array.isArray(x) ? x : null; }catch(_){ return null; } }
+  var renderLuego = (function(){ var t = null; return function(){ if(t) return; t = setTimeout(function(){ t = null; render(); if(state.view==='stock' && typeof renderStock==='function') renderStock(); }, 120); }; })();
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function num(v){var n=parseFloat(v);return isNaN(n)||n<0?0:n}
@@ -2463,7 +2481,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
 
   function applySnap(snap){
     state.orders = snap.docs.map(function(d){var x=JSON.parse(JSON.stringify(d.data()||{}));x.id=String(d.id||(d.ref&&d.ref.id)||'');return x}).filter(function(x){return x.id});
-    state.loading = false; setNotice('');
+    state.loading = false; setNotice(''); guardarCopia('pg-copia-pedidos', state.orders);
     loadPhotos(); render(); if(state.view==='clientes'){ cLastHtml=null; renderClientes(); }
   }
   var pending = {};
@@ -2475,7 +2493,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
         pending[fid] = true;
         state.db.collection('fotos').doc(fid).get().then(function(d){
           var x = d.exists ? (d.data()||{}) : {};
-          if(x.data){ state.fotos[fid]=x.data; render(); if(state.view==='stock') renderStock(); }
+          if(x.data){ state.fotos[fid]=x.data; renderLuego(); }
         }).catch(function(){}).then(function(){ delete pending[fid]; });
       });
     });
@@ -2495,6 +2513,12 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     diag('load', {ua:navigator.userAgent, w:innerWidth, h:innerHeight, inFrame:inFrame, docH:document.documentElement.scrollHeight});
     state.loading = true;
     render();
+    try{ await Promise.race([fotosLocales, new Promise(function(r){ setTimeout(r, 800); })]); }catch(_){}
+    var copia = leerCopia('pg-copia-pedidos'), usuarioOk = false; try{ usuarioOk = !!localStorage.getItem('pg-user-ok'); }catch(_){}
+    if(copia && usuarioOk){
+      state.orders = copia; state.loading = false; var cc = leerCopia('pg-copia-clientes'); if(cc) state.clientes = cc;
+      render(); try{ window.__ocultarSplash(); }catch(_){}
+    }
     try{
       if(!window.claude || !window.claude.use) throw new Error('sin runtime');
       state.db = await window.claude.use('db');
@@ -2503,7 +2527,6 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
       state.col = state.db.collection('pedidos');
       flushDiag();
       try{ applySnap(await state.col.get({source:'cache'})); }catch(e){}
-      if(navigator.onLine){ try{ applySnap(await Promise.race([state.col.get(), new Promise(function(_, r){ setTimeout(function(){ r(new Error('lento')); }, 4000); })])); }catch(e){} }
       subscribe();
       initStock();
       initClientes();
@@ -2515,7 +2538,9 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     }
   }
 
+  async function esperarBase(){ if(state.col || state.mem) return; setNotice('Conectando… el cambio se guarda en cuanto termine de conectar.'); await dbReady; for(var i=0;i<50 && !state.col;i++) await new Promise(function(r){ setTimeout(r,100); }); setNotice(''); }
   async function saveOrder(o){
+    await esperarBase();
     var id = o.id, data = Object.assign({}, o); delete data.id;
     if(state.mem){
       var i = state.orders.findIndex(function(x){return x.id===id});
@@ -2528,6 +2553,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     render();
   }
   async function removeOrder(id){
+    await esperarBase();
     if(state.mem){state.orders = state.orders.filter(function(x){return x.id!==id}); render(); return;}
     await state.col.doc(id).delete();
     state.orders = state.orders.filter(function(x){return x.id!==id}); render();
@@ -4112,13 +4138,13 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     return readAsDataUrl(file).then(function(url){return new Promise(function(res,rej){
       var img = new Image();
       img.onload = function(){
-        var max=1000, q=0.75, out='';
+        var max=900, q=0.72, out='';
         for(var k=0;k<8;k++){
           var r=Math.min(1, max/Math.max(img.width,img.height));
           var c=document.createElement('canvas'); c.width=Math.round(img.width*r); c.height=Math.round(img.height*r);
           c.getContext('2d').drawImage(img,0,0,c.width,c.height);
           out=c.toDataURL('image/jpeg',q);
-          if(out.length<220000) break;
+          if(out.length<170000) break;
           q=Math.max(0.4,q-0.1); max=Math.round(max*0.85);
         }
         if(out.length>=240000) rej(new Error('foto muy pesada')); else res(out);
@@ -4343,7 +4369,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
   function findCliente(nombre){ var k = nrm(nombre); return state.clientes.find(function(c){ return cliKeys(c).indexOf(k)>=0; }); }
   function applyClientes(snap){
     state.clientes = snap.docs.map(function(d){ var x = JSON.parse(JSON.stringify(d.data()||{})); x.id = String(d.id||(d.ref&&d.ref.id)||''); return x; }).filter(function(x){return x.id});
-    fillDatalist(); renderClientes();
+    guardarCopia('pg-copia-clientes', state.clientes); fillDatalist(); renderClientes();
   }
   var cRetries = 0;
   function subscribeClientes(){
@@ -4352,7 +4378,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
   async function initClientes(){
     if(!state.db) return;
     cCol = state.db.collection('clientes');
-    try{ applyClientes(await cCol.get()); }catch(_){}
+    try{ applyClientes(await cCol.get({source:'cache'})); }catch(_){}
     subscribeClientes();
   }
   function fillDatalist(){
