@@ -1566,6 +1566,18 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
 .madbar .mb-t{flex-direction:row!important;align-items:baseline;gap:6px}
 .madbar .mb-t b::after{content:' · tablas x 3 m';font-weight:500;color:var(--muted);font-size:.78rem;font-family:inherit}
 .madbar .rb-arrow{font-size:1.1rem!important}
+
+/* v120: app más cerca de los bordes en el celular */
+@media (max-width:700px){
+  .wrap{padding-left:7px!important;padding-right:7px!important}
+  header.brand{margin-left:-7px!important;margin-right:-7px!important;padding-left:14px!important;padding-right:14px!important}
+  header.brand #stats,header.brand .subtabs,header.brand .debe-line{margin-left:-7px!important;margin-right:-7px!important;width:auto!important}
+  header.brand #madBtn{margin-left:-7px!important;width:calc(100% + 14px)!important;max-width:none!important}
+  #form .sheet,.editor .sheet{padding-left:10px!important;padding-right:10px!important}
+  #form .fsec>summary,#form .fsec>.fbody,#form .fsec .sec-body{padding-left:12px!important;padding-right:12px!important}
+  nav.views{left:6px!important;right:6px!important}
+  #list details.order>summary,#list details.order .body{padding-left:14px!important;padding-right:14px!important}
+}
 </style>
 </head>
 <body>
@@ -1959,7 +1971,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 119</p>
+    <p class="ver">versión app 120</p>
   </div>
   </div>
   </details>
