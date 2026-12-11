@@ -1578,6 +1578,13 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
   nav.views{left:6px!important;right:6px!important}
   #list details.order>summary,#list details.order .body{padding-left:14px!important;padding-right:14px!important}
 }
+
+/* v121: seña debajo del total en los pedidos en proceso */
+.price-col .sena-l{font-size:.8rem;font-weight:700;color:#2F6B40;font-variant-numeric:tabular-nums;margin-top:-2px}
+.price-col .sena-l.sin{color:var(--muted);font-weight:600}
+:root[data-theme="dark"] .price-col .sena-l{color:#8FD19E}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .price-col .sena-l{color:#8FD19E} }
+:root[data-theme="dark"] .price-col .sena-l.sin,:root .price-col .sena-l.sin{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1971,7 +1978,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 120</p>
+    <p class="ver">versión app 121</p>
   </div>
   </div>
   </details>
@@ -3788,6 +3795,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     if(tn===1) h += '<span class="next-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>Siguiente para trabajar</span>';
     h += '<span class="order-head"><span class="who"><span class="name">'+(tn>1?'<span class="turno">'+tn+'º</span>':'')+esc(o.cliente)+'</span><span class="what">'+esc(o.pedido)+'</span>'+(st==='proceso'?dueLine(o):'')+((o.tiempo&&o.tiempo.desde)?'<span class="due-line tmr-chip">⏱ Trabajando</span>':'')+(cobroPend(o)?(function(v){return '<span class="due-line pay '+v.c+'">💰 '+v.t+'</span>'})(venceTxt(o)):'')+'</span>';
     h += '<span class="price-col"><span class="amt">'+money.format(totalDe(o))+'</span>';
+    if(st==='proceso') h += num(o.sena) ? '<span class="sena-l">Seña '+money.format(num(o.sena))+'</span>' : '<span class="sena-l sin">Sin seña</span>';
     h += st==='presupuesto' ? '<span class="badge pres">Presupuesto enviado</span>' : st==='rechazado' ? '<span class="badge rech">No aceptado</span>' : st==='pagado' ? '<span class="badge paid">Pagado</span>' : st==='saldo' ? (s>0 ? '<span class="badge due">Debe '+money.format(s)+'</span>' : '<span class="badge paid">Cobrado ✓</span>') : '<span class="badge proc">En proceso</span>';
     h += '</span></span>';
     if(photos.length) h += '<span class="thumb-line">'+photos.slice(0,4).map(function(p){return thumb(p,'')}).join('')+'</span>';
