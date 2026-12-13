@@ -1585,6 +1585,10 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
 :root[data-theme="dark"] .price-col .sena-l{color:#8FD19E}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .price-col .sena-l{color:#8FD19E} }
 :root[data-theme="dark"] .price-col .sena-l.sin,:root .price-col .sena-l.sin{color:var(--muted)}
+
+/* v122: pedido abierto desde una notificación */
+#list details.order.aviso-flash{box-shadow:0 0 0 3px #C9A227,0 10px 24px -12px rgba(0,0,0,.35)!important;transition:box-shadow .4s}
+.av-it.av-visto{opacity:.55}
 </style>
 </head>
 <body>
@@ -1978,7 +1982,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     <span class="aj-rule"><img src="logo.png" alt=""></span>
     <p class="aj-brand">PG Estilo Rústico</p>
     <p class="credit">App creada por <b>Pablo A. Guzmán</b></p>
-    <p class="ver">versión app 121</p>
+    <p class="ver">versión app 122</p>
   </div>
   </div>
   </details>
@@ -2501,6 +2505,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
   function applySnap(snap){
     state.orders = snap.docs.map(function(d){var x=JSON.parse(JSON.stringify(d.data()||{}));x.id=String(d.id||(d.ref&&d.ref.id)||'');return x}).filter(function(x){return x.id});
     state.loading = false; setNotice(''); guardarCopia('pg-copia-pedidos', state.orders);
+    state.base = {}; state.orders.forEach(function(x){ state.base[x.id] = JSON.parse(JSON.stringify(x)); });
     loadPhotos(); render(); if(state.view==='clientes'){ cLastHtml=null; renderClientes(); }
   }
   var pending = {};
@@ -2536,6 +2541,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     var copia = leerCopia('pg-copia-pedidos'), usuarioOk = false; try{ usuarioOk = !!localStorage.getItem('pg-user-ok'); }catch(_){}
     if(copia && usuarioOk){
       state.orders = copia; state.loading = false; var cc = leerCopia('pg-copia-clientes'); if(cc) state.clientes = cc;
+      state.base = {}; copia.forEach(function(x){ state.base[x.id] = JSON.parse(JSON.stringify(x)); });
       render(); try{ window.__ocultarSplash(); }catch(_){}
     }
     try{
@@ -2558,7 +2564,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
   }
 
   async function esperarBase(){ if(state.col || state.mem) return; setNotice('Conectando… el cambio se guarda en cuanto termine de conectar.'); await dbReady; for(var i=0;i<50 && !state.col;i++) await new Promise(function(r){ setTimeout(r,100); }); setNotice(''); }
-  async function saveOrder(o){
+  async function saveOrder(o, baseForm){
     await esperarBase();
     var id = o.id, data = Object.assign({}, o); delete data.id;
     if(state.mem){
@@ -2566,7 +2572,19 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
       if(i>=0) state.orders[i]=o; else state.orders.push(o);
       render(); return;
     }
-    await state.col.doc(id).set(data);
+    /* v122: guardar solo lo que cambiaste (así otro dispositivo con datos viejos no borra una seña o un pago) */
+    var base = baseForm || (state.base && state.base[id]), ref = state.col.doc(id);
+    if(base){
+      var cambios = {}, n = 0, FV = firebase.firestore.FieldValue, claves = {};
+      Object.keys(data).forEach(function(k){ claves[k] = 1; }); Object.keys(base).forEach(function(k){ if(k!=='id') claves[k] = 1; });
+      Object.keys(claves).forEach(function(k){
+        var a = data[k], b = base[k];
+        if(JSON.stringify(a===undefined?null:a) !== JSON.stringify(b===undefined?null:b)){ cambios[k] = (a===undefined) ? FV.delete() : a; n++; }
+      });
+      if(n){ try{ await ref.update(cambios); }catch(e){ if(e && e.code==='not-found') await ref.set(data); else throw e; } }
+    } else await ref.set(data);
+    if(!state.base) state.base = {};
+    state.base[id] = JSON.parse(JSON.stringify(Object.assign({id:id}, data)));
     var j = state.orders.findIndex(function(x){return x.id===id});
     if(j>=0) state.orders[j]=o; else state.orders.push(o);
     render();
@@ -2574,7 +2592,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
   async function removeOrder(id){
     await esperarBase();
     if(state.mem){state.orders = state.orders.filter(function(x){return x.id!==id}); render(); return;}
-    await state.col.doc(id).delete();
+    await state.col.doc(id).delete(); if(state.base) delete state.base[id];
     state.orders = state.orders.filter(function(x){return x.id!==id}); render();
   }
   function newId(){return state.col ? state.col.doc().id : 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -3114,6 +3132,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
   };
   function avIco(e){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(AVIC[e]||AVIC['📝'])+'</svg>'; }
   function avHtml(L){
+    var vs = vistosHoy(), vistos = L.filter(function(a){ return a.k!=='info' && vs[a.id]; }); L = L.filter(function(a){ return !(a.k!=='info' && vs[a.id]); });
     var perm = ('Notification' in window) ? Notification.permission : 'no';
     var urg = L.filter(function(a){ return a.k!=='info'; }).length;
     var h = '<div class="av-head"><p class="av-sum">'+(L.length ? (urg ? '<b>'+urg+'</b> '+(urg===1?'cosa para atender':'cosas para atender') : 'Nada urgente') : 'Todo en orden')+'</p>';
@@ -3121,8 +3140,9 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     else if(perm==='default') h += '<button type="button" class="av-pill" id="avOn">Activar avisos en el celular</button>';
     h += '</div>';
     if(perm==='denied') h += '<p class="av-note">Los avisos del celular están bloqueados. Activalos en los ajustes de la app del celular, en Notificaciones.</p>';
-    if(!L.length) return h + '<div class="av-empty"><span class="av-empty-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16.2 9.5"/></svg></span><b>Todo en orden</b><small>No hay entregas, cobros ni compras pendientes para estos días.</small></div>';
-    var grupos = [['late','Atrasado'],['hoy','Hoy y mañana'],['pronto','Próximos días'],['info','Para tener en cuenta']];
+    if(!L.length && !vistos.length) return h + '<div class="av-empty"><span class="av-empty-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16.2 9.5"/></svg></span><b>Todo en orden</b><small>No hay entregas, cobros ni compras pendientes para estos días.</small></div>';
+    var grupos = [['late','Atrasado'],['hoy','Hoy y mañana'],['pronto','Próximos días'],['info','Para tener en cuenta'],['visto','Ya los viste hoy']];
+    vistos.forEach(function(a){ L.push(Object.assign({}, a, {k:'visto', segui:false, rech:false})); });
     grupos.forEach(function(g){ var it = L.filter(function(a){ return a.k===g[0]; }); if(!it.length) return;
       h += '<p class="av-gh">'+g[1]+'<span>'+it.length+'</span></p><div class="av-card">'+it.map(function(a){
         var bt = '<button type="button" class="av-it av-'+a.k+'" data-avgo="'+esc(a.id)+'"><span class="av-ic">'+avIco(a.ic)+'</span><span class="av-t"><b>'+esc(a.t)+'</b><small>'+esc(a.sub)+'</small></span><span class="av-go" aria-hidden="true"></span></button>';
@@ -3140,7 +3160,25 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     return t + ' Cualquier duda o si querés ajustar algo, decime 😊';
   }
   async function marcarSeguido(id, rech){ var o = state.orders.find(function(x){return x.id===id}); if(!o) return; if(rech) o.estado = 'rechazado'; o.seguido = hoyStr(); try{ await saveOrder(o); }catch(_){} $('avBody').innerHTML = avHtml(avisosList()); updBell(); }
-  function updBell(){ try{ var L = avisosList(), n = L.filter(function(a){ return a.k!=='info'; }).length; $('bellN').textContent = n; $('bellN').hidden = !n; saveAvisosForSW(); }catch(_){} }
+  /* v122: avisos que ya viste hoy no cuentan en la campanita */
+  function vistosHoy(){ try{ var v = JSON.parse(localStorage.getItem('pg-av-vistos')||'{}'), h = hoyStr(), out = {}; Object.keys(v).forEach(function(k){ if(v[k]===h) out[k] = h; }); return out; }catch(_){ return {}; } }
+  function marcarVisto(id){ if(!id) return; var v = vistosHoy(); v[id] = hoyStr(); try{ localStorage.setItem('pg-av-vistos', JSON.stringify(v)); }catch(_){} try{ navigator.serviceWorker.ready.then(function(reg){ return reg.getNotifications(); }).then(function(ns){ (ns||[]).forEach(function(n){ if(n.data && n.data.id===id) n.close(); }); }).catch(function(){}); }catch(_){} updBell(); }
+  function abrirAviso(id){
+    var o = id && id!=='todos' ? state.orders.find(function(x){return x.id===id}) : null;
+    if(!o){ $('bellBtn').click(); return; }
+    marcarVisto(id);
+    ['avisos','menuOv'].forEach(function(k){ var el = $(k); if(el && !el.hidden){ el.hidden = true; } });
+    setView('pedidos'); state.q=''; if($('q')) $('q').value=''; state.filter = estado(o);
+    document.querySelectorAll('.tab').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-filter')===state.filter?'true':'false'); });
+    state.open = id; state.openSet[id] = true; lastHtml=null; render();
+    setTimeout(function(){ var c=document.getElementById('o-'+id); if(c){ c.open = true; c.scrollIntoView({block:'start', behavior:'smooth'}); c.classList.add('aviso-flash'); setTimeout(function(){ c.classList.remove('aviso-flash'); }, 2200); } }, 120);
+  }
+  window.pgAbrirAviso = abrirAviso;
+  try{ navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.tipo==='aviso') abrirAviso(e.data.id); }); }catch(_){}
+  (function(){ var q = null; try{ q = new URLSearchParams(location.search).get('aviso'); }catch(_){} if(!q) return;
+    try{ history.replaceState(history.state, '', location.pathname); }catch(_){}
+    var tries = 0; (function esperar(){ if(state.orders && state.orders.length && !state.loading){ abrirAviso(q); } else if(tries++ < 60){ setTimeout(esperar, 250); } })(); })();
+  function updBell(){ try{ var vs = vistosHoy(), L = avisosList(), n = L.filter(function(a){ return a.k!=='info' && !vs[a.id]; }).length; $('bellN').textContent = n; $('bellN').hidden = !n; saveAvisosForSW(); }catch(_){} }
   var swSaveT = 0;
   function saveAvisosForSW(){
     clearTimeout(swSaveT); swSaveT = setTimeout(function(){
@@ -3148,9 +3186,9 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
         if(!('caches' in window)) return;
         var items = [];
         state.orders.forEach(function(o){ var e = estado(o), nom = String(o.cliente||'').split(' ').slice(0,2).join(' ');
-          if(e==='proceso' && /^\d{4}-\d{2}-\d{2}$/.test(o.entrega||'')){ items.push({tipo:'entrega', f:o.entrega, nom:nom, ped:o.pedido}); if(faltaComprar(o)) items.push({tipo:'compra', f:o.entrega, nom:nom, ped:o.pedido}); }
-          if(cobroPend(o)) items.push({tipo:'pago', f:o.vence, nom:nom, ped:o.pedido, monto:money.format(saldo(o))});
-          if(e==='presupuesto' && /^\d{4}-\d{2}-\d{2}$/.test(o.fecha||'') && !o.seguido) items.push({tipo:'presu', f:addDays(o.fecha,3), nom:nom, ped:o.pedido});
+          if(e==='proceso' && /^\d{4}-\d{2}-\d{2}$/.test(o.entrega||'')){ items.push({id:o.id, tipo:'entrega', f:o.entrega, nom:nom, ped:o.pedido}); if(faltaComprar(o)) items.push({id:o.id, tipo:'compra', f:o.entrega, nom:nom, ped:o.pedido}); }
+          if(cobroPend(o)) items.push({id:o.id, tipo:'pago', f:o.vence, nom:nom, ped:o.pedido, monto:money.format(saldo(o))});
+          if(e==='presupuesto' && /^\d{4}-\d{2}-\d{2}$/.test(o.fecha||'') && !o.seguido) items.push({id:o.id, tipo:'presu', f:addDays(o.fecha,3), nom:nom, ped:o.pedido});
         });
         caches.open('pg-avisos').then(function(c){ c.put('./__avisos.json', new Response(JSON.stringify({items:items, actualizado:new Date().toISOString()}), {headers:{'Content-Type':'application/json'}})); });
       }catch(_){}
@@ -3225,7 +3263,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
     var rj = e.target.closest('[data-rech]'); if(rj){ marcarSeguido(rj.getAttribute('data-rech'), true); return; }
     var b = e.target.closest('[data-avgo]'); if(!b) return;
     var id = b.getAttribute('data-avgo'), o = state.orders.find(function(x){return x.id===id}); if(!o) return;
-    avClose(); setView('pedidos'); state.q=''; if($('q')) $('q').value=''; state.filter = estado(o); var ex = document.getElementById('o-'+id); if(ex) ex.open = true; state.open = id; state.openSet[id] = true; lastHtml=null; render();
+    marcarVisto(id); avClose(); setView('pedidos'); state.q=''; if($('q')) $('q').value=''; state.filter = estado(o); var ex = document.getElementById('o-'+id); if(ex) ex.open = true; state.open = id; state.openSet[id] = true; lastHtml=null; render();
     setTimeout(function(){ var c=document.getElementById('o-'+id); if(c) c.scrollIntoView({block:'start', behavior:'smooth'}); }, 80);
   });
   /* re-registrar el aviso periódico cada vez que se abre la app */
@@ -3982,6 +4020,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
   $('form').addEventListener('change', function(){ updSecs(); });
   $('form').addEventListener('click', function(){ setTimeout(updSecs, 50); });
   function openForm(o){
+    state.formBase = (o && o.id && state.base && state.base[o.id]) ? JSON.parse(JSON.stringify(state.base[o.id])) : null;
     setTimeout(function(){ try{ autoAltoTodos(); }catch(_){} }, 60);
     state.draft = o ? JSON.parse(JSON.stringify(o)) : {id:newId(), fotos:[], creado:new Date().toISOString(), fecha:(function(){var n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})()};
     var d = state.draft;
@@ -4218,7 +4257,7 @@ nav.views .navfab,:root:not([data-theme="dark"]) nav.views .navfab,:root[data-th
       state.open = d.id; state.openSet[d.id]=true;
       state.filter = q0 ? state.filter : estado(d);
       var curO = state.orders.find(function(x){return x.id===d.id}); if(curO) d.tiempo = curO.tiempo ? JSON.parse(JSON.stringify(curO.tiempo)) : d.tiempo;
-      await saveOrder(d); if(window.pgSnd) pgSnd('guardar');
+      await saveOrder(d, (state.formBase && state.formBase.id===d.id) ? state.formBase : null); if(window.pgSnd) pgSnd('guardar');
       ensureCliente(d.cliente).catch(function(){});
       state.open = d.id; state.openSet[d.id]=true; showEditor(false);
       document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed', b.getAttribute('data-filter')===state.filter?'true':'false')});

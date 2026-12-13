@@ -1,6 +1,6 @@
 /* Service worker: permite instalar la app y abrirla aunque falle la conexión.
    Los datos (pedidos, clientes, etc.) los guarda Firebase, no este archivo. */
-const CACHE = 'pg-app-v121';
+const CACHE = 'pg-app-v122';
 const SHELL = ['./index.html', './firebase-config.js', './manifest-v5.webmanifest', './icon-v5-192.png', './icon-v5-512.png', './logo-anim-cuerpo.webp', './logo-anim-cinta.webp'];
 
 self.addEventListener('install', e => {
@@ -19,20 +19,26 @@ async function revisarAvisos(){
   const ya = await c.match('./__avisado.txt'); if (ya && (await ya.text()) === hoy) return;
   const L = [];
   (data.items || []).forEach(it => {
-    const d = dias(it.f);
-    if (it.tipo === 'entrega' && d <= 1) L.push((d < 0 ? '⏰ Entrega atrasada: ' : d === 0 ? '🚚 Hoy entregás ' : '🚚 Mañana entregás ') + it.ped + ' (' + it.nom + ')');
-    if (it.tipo === 'pago' && d <= 1) L.push((d < 0 ? '💰 Pago vencido de ' : d === 0 ? '💰 Hoy te paga ' : '💰 Mañana te paga ') + it.nom + ' · ' + it.monto);
-    if (it.tipo === 'compra' && d <= 3 && d >= 0) L.push('🛒 Falta comprar material para ' + it.nom);
-    if (it.tipo === 'presu' && d <= 0 && d >= -10) L.push('📩 ' + it.nom + ' no respondió el presupuesto (' + it.ped + ')');
+    const d = dias(it.f), add = (t, b) => L.push({ t, b, id: it.id || '', tag: 'pg-av-' + it.tipo + '-' + (it.id || L.length) });
+    if (it.tipo === 'entrega' && d <= 1) add(d < 0 ? '⏰ Entrega atrasada' : d === 0 ? '🚚 Hoy entregás' : '🚚 Mañana entregás', it.ped + ' · ' + it.nom);
+    if (it.tipo === 'pago' && d <= 1) add(d < 0 ? '💰 Pago vencido' : d === 0 ? '💰 Hoy te paga ' + it.nom : '💰 Mañana te paga ' + it.nom, it.nom + ' · ' + it.monto);
+    if (it.tipo === 'compra' && d <= 3 && d >= 0) add('🛒 Falta comprar material', 'Para ' + it.nom + ' · ' + it.ped);
+    if (it.tipo === 'presu' && d <= 0 && d >= -10) add('📩 Presupuesto sin respuesta', it.nom + ' · ' + it.ped);
   });
   if (!L.length) return;
-  await self.registration.showNotification('PG Estilo Rústico · ' + (L.length === 1 ? '1 aviso' : L.length + ' avisos'), { body: L.slice(0, 5).join('\n'), icon: 'notif-icon.png', badge: 'notif-badge.png', tag: 'pg-avisos' });
+  /* v122: una notificación por aviso; al tocarla se abre ese pedido */
+  for (const a of L.slice(0, 4)) await self.registration.showNotification(a.t, { body: a.b + '\nTocá para verlo', icon: 'notif-icon.png', badge: 'notif-badge.png', tag: a.tag, data: { id: a.id } });
+  if (L.length > 4) await self.registration.showNotification('PG Estilo Rústico · ' + (L.length - 4) + ' avisos más', { body: 'Tocá para ver todos los avisos', icon: 'notif-icon.png', badge: 'notif-badge.png', tag: 'pg-avisos', data: { id: '' } });
   await c.put('./__avisado.txt', new Response(hoy));
 }
 self.addEventListener('periodicsync', e => { if (e.tag === 'pg-avisos') e.waitUntil(revisarAvisos()); });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) { if ('focus' in c) return c.focus(); } return self.clients.openWindow('./'); }));
+  const id = (e.notification.data && e.notification.data.id) || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { if ('focus' in c) { c.postMessage({ tipo: 'aviso', id }); return c.focus(); } }
+    return self.clients.openWindow('./?aviso=' + encodeURIComponent(id || 'todos'));
+  }));
 });
 
 self.addEventListener('fetch', e => {
